@@ -75,3 +75,7 @@ Os testes em memória cobrem ano negativo aproximado, ano exato, dados parciais 
 `getCollectionEntryDetails` consulta uma entrada pelo identificador da coleção e pelo número histórico. A resposta reúne a transcrição integral, os autores e as recomendações explícitas na ordem da fonte. Cada lista pode estar vazia. Uma chave inexistente devolve `null`.
 
 Os seis novos testes em memória verificam a preservação de espaços, quebras de linha e marcadores, a ordem dos coautores e das recomendações, a precisão dos anos, os qualificadores, o isolamento entre coleções e as entradas com listas vazias. Os 35 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito. O adaptador PostgreSQL fica para a v0.2.0 e o controle visual de expansão para a v0.3.0.
+
+## 2026-12-07 · Aceite do domínio v0.1.0 (RN-008 a RN-010)
+
+Os validadores de obras, autores e grupos informam os dois IDs da primeira associação repetida. Os testes aceitam obras sem autores, coautoria, autoria em várias obras e participação em vários grupos. Os 40 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
