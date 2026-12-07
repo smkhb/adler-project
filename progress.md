@@ -79,3 +79,13 @@ Os seis novos testes em memória verificam a preservação de espaços, quebras 
 ## 2026-12-07 · Aceite do domínio v0.1.0 (RN-008 a RN-010)
 
 Os validadores de obras, autores e grupos informam os dois IDs da primeira associação repetida. Os testes aceitam obras sem autores, coautoria, autoria em várias obras e participação em vários grupos. Os 40 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
+
+## 2026-12-07 · Primeira leitura em PostgreSQL com Drizzle
+
+A migration inicial cria nove tabelas e garante as chaves históricas, as associações únicas, a posição de cada item na lista e um destino por recomendação. Para nascimento e morte, o banco exige que o ano e a precisão sejam preenchidos juntos. O adaptador de detalhes lê a entrada e suas duas listas em uma transação de leitura com isolamento `REPEATABLE READ`.
+
+A suíte aplicou a migration a um banco PostgreSQL vazio e consultou a entrada #10 em duas coleções. A comparação integral verificou espaços, tabulação, quebras de linha, ordem dos dois coautores e das duas recomendações, marcadores, qualificadores e precisão dos anos. Também passaram os casos de listas vazias, chave inexistente e rejeição de dados inválidos. Passaram os 13 testes de integração, os 40 testes unitários e a checagem de tipos.
+
+### Política de reimportação de 1972 proposta para aprovação editorial (RN-030)
+
+Uma nova execução com dados idênticos deve resultar em zero alterações. Se a transcrição da fonte divergir de uma transcrição revisada, o importador deve preservar o texto revisado e reportar a coleção, o número da entrada e as duas versões para decisão editorial. A aprovação dessa política precede a implementação do importador.
