@@ -51,3 +51,11 @@ O validador de domínio `validateUniqueCollectionEntryAuthors` percorre o lote n
 Os seis novos testes cobrem lote vazio, coautoria, reutilização de autor em outra entrada, duplicatas com marcadores iguais ou diferentes e a ordem de detecção. Os 24 testes passaram com `npm test`. A checagem `npm run typecheck` também passou.
 
 A validação se aplica ao lote recebido. A chave composta no PostgreSQL fica para a v0.2.0.
+
+## 2026-12-07 · Recomendações de uma entrada histórica (RF-007 e RF-008)
+
+**Branch** `feat/collection-entry-recommendations`, criada a partir da `main` após a integração do PR #13.
+
+`getCollectionEntryRecommendations` consulta as indicações explícitas pelo identificador da coleção e pelo número histórico da entrada. A consulta preserva a sequência recebida do repositório. Cada recomendação identifica seu destino com `RecommendationTarget` e traz o nome da obra ou do grupo, o qualificador e o marcador `*` da indicação.
+
+Os quatro novos testes em memória cobrem grupo e obra destacados separadamente, indicação exclusiva de grupo, isolamento entre coleções e a distinção entre entrada sem recomendações (`[]`) e entrada inexistente (`null`). Os 28 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
