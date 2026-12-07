@@ -31,3 +31,13 @@ A função de domínio `validateUniqueCollectionEntries` verifica a combinação
 Os sete novos cenários cobrem lote vazio, entrada única, números distintos, repetição entre coleções, duplicatas com texto igual ou diferente e a ordem de detecção dos conflitos. Os 14 testes passaram com `npm test`. A checagem `npm run typecheck` também passou.
 
 A garantia deste incremento abrange o lote recebido. A restrição de unicidade no PostgreSQL está prevista para a v0.2.0. A política de reimportação (RN-030) segue pendente.
+
+## 2026-12-07 · Autores de uma entrada histórica (RF-005 e RN-005)
+
+**Branch** `feat/collection-entry-authors`, criada a partir da `main` após a integração do PR #11.
+
+O caso de uso `getCollectionEntryAuthors` consulta os autores pelo identificador da coleção e pelo número histórico da entrada. O repositório fornece todos os autores na ordem da fonte, e a consulta preserva essa ordem. Cada associação traz o identificador e o nome do autor e indica se ele recebeu a marca `**` naquela entrada. A consulta devolve `[]` para uma entrada sem autores e `null` quando a entrada não existe.
+
+Os quatro novos testes em memória cobrem coautores na sequência Z–A, números históricos compartilhados entre coleções, marcadores diferentes para o mesmo autor e a distinção entre entrada sem autores e entrada inexistente. Os 18 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
+
+A representação da ordem da fonte no PostgreSQL fica para a v0.2.0. A escolha do autor de referência para a ordenação A–Z continua em aberto.
