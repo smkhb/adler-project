@@ -67,3 +67,11 @@ Os quatro novos testes em memória cobrem grupo e obra destacados separadamente,
 A consulta de autores inclui biografia, nacionalidade e anos de nascimento e morte. Cada campo admite `null` de forma independente. O tipo `HistoricalYear` associa o ano à precisão `exact` ou `approximate`, sustentada pela fonte ou pela curadoria. Datas desconhecidas, intervalos sem ano único e anos legados de precisão desconhecida resultam em `null` no contrato de leitura.
 
 Os testes em memória cobrem ano negativo aproximado, ano exato, dados parciais ou ausentes e o mesmo autor com marcadores diferentes em duas entradas. Os 29 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito. A representação no PostgreSQL fica para a v0.2.0 e a formatação visual para a v0.3.0.
+
+## 2026-12-07 · Detalhes de uma entrada histórica (RF-004 e RF-009)
+
+**Branch** `feat/collection-entry-details`, criada a partir da `main` após a integração do PR #15.
+
+`getCollectionEntryDetails` consulta uma entrada pelo identificador da coleção e pelo número histórico. A resposta reúne a transcrição integral, os autores e as recomendações explícitas na ordem da fonte. Cada lista pode estar vazia. Uma chave inexistente devolve `null`.
+
+Os seis novos testes em memória verificam a preservação de espaços, quebras de linha e marcadores, a ordem dos coautores e das recomendações, a precisão dos anos, os qualificadores, o isolamento entre coleções e as entradas com listas vazias. Os 35 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito. O adaptador PostgreSQL fica para a v0.2.0 e o controle visual de expansão para a v0.3.0.
