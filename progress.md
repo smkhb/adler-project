@@ -21,3 +21,13 @@ A stack aprovada para o núcleo é TypeScript estrito com Vitest. A versão de N
 ### Em aberto
 
 A escolha do autor de referência para ordenação alfabética e o alcance da busca por obras em grupos continuam pendentes de decisão. A validação da RN-011 no PostgreSQL está prevista para a v0.2.0.
+
+## 2026-12-07 · Unicidade das entradas históricas (RN-002)
+
+**Branch** `feat/validate-collection-entry-uniqueness`, criada a partir da `main` após a integração do PR #10.
+
+A função de domínio `validateUniqueCollectionEntries` verifica a combinação de coleção e número em uma passagem pelo lote. Ao encontrar a primeira repetição, lança `DuplicateCollectionEntryError` com os campos `collectionId` e `number`. O mesmo número pode aparecer em coleções diferentes. A validação preserva a ordem recebida e o texto original.
+
+Os sete novos cenários cobrem lote vazio, entrada única, números distintos, repetição entre coleções, duplicatas com texto igual ou diferente e a ordem de detecção dos conflitos. Os 14 testes passaram com `npm test`. A checagem `npm run typecheck` também passou.
+
+A garantia deste incremento abrange o lote recebido. A restrição de unicidade no PostgreSQL está prevista para a v0.2.0. A política de reimportação (RN-030) segue pendente.
