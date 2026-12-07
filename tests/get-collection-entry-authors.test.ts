@@ -5,8 +5,33 @@ import {
   type CollectionEntryAuthorRepository,
 } from "../src/application/get-collection-entry-authors.js";
 
-const zelia = { authorId: 2, name: "Zélia", isMarked: true };
-const ana = { authorId: 1, name: "Ana", isMarked: false };
+const zelia: CollectionEntryAuthor = {
+  authorId: 2,
+  name: "Zélia",
+  biography: "Escreveu sobre astronomia.",
+  nationality: "Grega",
+  birthYear: { year: -427, precision: "approximate" },
+  deathYear: { year: -348, precision: "exact" },
+  isMarked: true,
+};
+const ana: CollectionEntryAuthor = {
+  authorId: 1,
+  name: "Ana",
+  biography: null,
+  nationality: null,
+  birthYear: { year: 1810, precision: "exact" },
+  deathYear: null,
+  isMarked: false,
+};
+const bia: CollectionEntryAuthor = {
+  authorId: 3,
+  name: "Bia",
+  biography: null,
+  nationality: null,
+  birthYear: null,
+  deathYear: null,
+  isMarked: false,
+};
 const unmarkedZelia = { ...zelia, isMarked: false };
 
 function inMemoryRepository(): CollectionEntryAuthorRepository {
@@ -15,6 +40,7 @@ function inMemoryRepository(): CollectionEntryAuthorRepository {
       [10, [zelia, ana]],
       [11, [unmarkedZelia]],
       [12, []],
+      [13, [ana, bia]],
     ])],
     [2, new Map([[10, [ana]]])],
   ]);
@@ -25,15 +51,19 @@ function inMemoryRepository(): CollectionEntryAuthorRepository {
   };
 }
 
-it("RF-005 / RN-005: returns all coauthors in source order with their markers", async () => {
+it("RF-005 / RF-006: returns coauthors in source order with biographies, year precision and markers", async () => {
   expect(await getCollectionEntryAuthors(inMemoryRepository(), 1, 10)).toEqual([zelia, ana]);
+});
+
+it("RN-025: includes authors with partial or entirely unknown biographical data", async () => {
+  expect(await getCollectionEntryAuthors(inMemoryRepository(), 1, 13)).toEqual([ana, bia]);
 });
 
 it("looks up the historical entry number within the requested collection", async () => {
   expect(await getCollectionEntryAuthors(inMemoryRepository(), 2, 10)).toEqual([ana]);
 });
 
-it("preserves different markers for the same author across entries", async () => {
+it("preserves the same biography and years across entries with different markers", async () => {
   const repository = inMemoryRepository();
   expect(await getCollectionEntryAuthors(repository, 1, 10)).toEqual([zelia, ana]);
   expect(await getCollectionEntryAuthors(repository, 1, 11)).toEqual([unmarkedZelia]);

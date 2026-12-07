@@ -59,3 +59,11 @@ A validação se aplica ao lote recebido. A chave composta no PostgreSQL fica pa
 `getCollectionEntryRecommendations` consulta as indicações explícitas pelo identificador da coleção e pelo número histórico da entrada. A consulta preserva a sequência recebida do repositório. Cada recomendação identifica seu destino com `RecommendationTarget` e traz o nome da obra ou do grupo, o qualificador e o marcador `*` da indicação.
 
 Os quatro novos testes em memória cobrem grupo e obra destacados separadamente, indicação exclusiva de grupo, isolamento entre coleções e a distinção entre entrada sem recomendações (`[]`) e entrada inexistente (`null`). Os 28 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
+
+## 2026-12-07 · Biografia e anos de vida dos autores (RF-006)
+
+**Branch** `feat/collection-entry-author-biographies`, criada após a integração do PR #14.
+
+A consulta de autores inclui biografia, nacionalidade e anos de nascimento e morte. Cada campo admite `null` de forma independente. O tipo `HistoricalYear` associa o ano à precisão `exact` ou `approximate`, sustentada pela fonte ou pela curadoria. Datas desconhecidas, intervalos sem ano único e anos legados de precisão desconhecida resultam em `null` no contrato de leitura.
+
+Os testes em memória cobrem ano negativo aproximado, ano exato, dados parciais ou ausentes e o mesmo autor com marcadores diferentes em duas entradas. Os 29 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito. A representação no PostgreSQL fica para a v0.2.0 e a formatação visual para a v0.3.0.
