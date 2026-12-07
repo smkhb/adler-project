@@ -41,3 +41,13 @@ O caso de uso `getCollectionEntryAuthors` consulta os autores pelo identificador
 Os quatro novos testes em memória cobrem coautores na sequência Z–A, números históricos compartilhados entre coleções, marcadores diferentes para o mesmo autor e a distinção entre entrada sem autores e entrada inexistente. Os 18 testes passaram com `npm test`, e `npm run typecheck` passou em modo estrito.
 
 A representação da ordem da fonte no PostgreSQL fica para a v0.2.0. A escolha do autor de referência para a ordenação A–Z continua em aberto.
+
+## 2026-12-07 · Unicidade de autores por entrada (RN-007)
+
+**Branch** `feat/validate-collection-entry-authors`, criada a partir da `main` após a integração do PR #12.
+
+O validador de domínio `validateUniqueCollectionEntryAuthors` percorre o lote na ordem recebida. Ao encontrar a primeira repetição do par `(collectionEntryId, authorId)`, lança `DuplicateCollectionEntryAuthorError` com os dois IDs, mesmo que os marcadores sejam diferentes. Cada entrada pode reunir vários autores, e o mesmo autor pode aparecer em entradas distintas.
+
+Os seis novos testes cobrem lote vazio, coautoria, reutilização de autor em outra entrada, duplicatas com marcadores iguais ou diferentes e a ordem de detecção. Os 24 testes passaram com `npm test`. A checagem `npm run typecheck` também passou.
+
+A validação se aplica ao lote recebido. A chave composta no PostgreSQL fica para a v0.2.0.
