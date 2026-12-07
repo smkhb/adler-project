@@ -2,8 +2,20 @@
 
 A public bibliographic catalog for exploring the reading lists recommended in ***How to Read a Book*** by Mortimer J. Adler (1940 and 1972 editions), built to let readers discover, search and relate authors, works and recommendations while staying faithful to the historical sources.
 
-> ⏸️ **Status: product and domain design case study, paused on purpose.**
-> The requirements, business rules and data model are documented. Implementation is paused while I focus on another project, and will start from the domain core (`v0.1.0`).
+> **Status: implementing the v0.1.0 domain and application core.**
+> The first increment covers historical entry order and recommendation target validation. See [progress.md](progress.md) for scope and verification.
+
+## Running the core locally
+
+Use Node.js 26.14.0 (also recorded in `.nvmrc`) and npm. From the repository root run:
+
+```sh
+npm ci
+npm test
+npm run typecheck
+```
+
+The unit tests run in memory.
 
 <img width="1213" height="1104" alt="Adler Catalog data model: collections, entries, authors, works, work groups and recommendations" src="https://github.com/user-attachments/assets/b0ed2574-2295-4d69-b81f-d76e81cfef19" />
 
@@ -14,7 +26,7 @@ This project shows how I approach software **before writing code**: understandin
 - **Traceable requirements:** functional requirements (`RF-xxx`) and business rules (`RN-xxx`) with stable IDs. Items removed from scope keep their IDs, so the history of decisions stays visible.
 - **Acceptance criteria** in *given / when / then* format, ready to become tests.
 - **Explicit trade-offs:** for example, historical dates are stored as optional integers, and an unknown date is left empty rather than estimated, to avoid presenting false precision.
-- **Invariants enforced in two layers:** a recommendation must point to exactly one target (a work *or* a group of works). The rule lives in the domain and in the database:
+- **Recommendation integrity:** a recommendation must point to exactly one target (a work *or* a group of works). The domain enforces the rule now. The planned PostgreSQL migration will add this constraint:
   ```sql
   CHECK (num_nonnulls(work_id, work_group_id) = 1)
   ```
