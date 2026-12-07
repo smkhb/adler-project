@@ -1,0 +1,23 @@
+# Progresso do Adler Catalog
+
+## 2026-12-07 · Primeiro incremento da v0.1.0
+
+**Branch** `feat/catalog-core-foundation`
+
+A stack aprovada para o núcleo é TypeScript estrito com Vitest. A versão de Node usada na verificação local foi 26.14.0. Antes de cada nova etapa, apresentar o plano e aguardar aprovação. Consultar o responsável antes de implementar decisões importantes de arquitetura ou de semântica bibliográfica.
+
+### Entregas
+
+- RF-002, RN-003 e RN-018. O caso de uso consulta as entradas de uma coleção por uma interface de leitura e devolve uma cópia ordenada pelo número histórico, preservando o texto original. Os testes usam um repositório em memória.
+- RN-011. A construção do destino de uma recomendação aceita uma obra ou um grupo de obras. A função rejeita destinos ambíguos e ausentes.
+- O README descreve a instalação e os comandos de teste e checagem de tipos.
+
+### Verificação local
+
+- `npm ci --offline --no-audit` reinstalou as dependências a partir do lockfile com o cache local.
+- `npm test` passou nos sete cenários. Três cobrem ordem e texto, isolamento entre coleções e coleção vazia. Quatro cobrem as combinações de destino da recomendação.
+- `npm run typecheck` passou com TypeScript em modo estrito.
+
+### Em aberto
+
+A escolha do autor de referência para ordenação alfabética e o alcance da busca por obras em grupos continuam pendentes de decisão. A validação da RN-011 no PostgreSQL está prevista para a v0.2.0.

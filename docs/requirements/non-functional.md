@@ -29,8 +29,8 @@
 | RNF-009 | O núcleo da v0.1.0 deve ter testes unitários para caminhos de sucesso, falhas e invariantes relevantes. | Confirmado                                       | Suíte executável em CI/local       |
 | RNF-010 | Adapters de persistência devem ter testes de integração quando forem introduzidos na v0.2.0.            | Confirmado (estratégia acordada)                 | Testes contra banco de teste       |
 | RNF-011 | Executar testes e verificação de tipos automaticamente em Pull Requests.                                | Proposto                                         | GitHub Actions ou CI equivalente   |
-| RNF-012 | Utilizar TypeScript em modo estrito no núcleo.                                                          | Proposto, consistente com o projeto CRM anterior | `tsconfig` e `tsc --noEmit`        |
-| RNF-013 | Usar Vitest para os testes do núcleo.                                                                   | Proposto, consistente com o projeto CRM anterior | Configuração e testes executáveis  |
+| RNF-012 | Utilizar TypeScript em modo estrito no núcleo.                                                          | Confirmado para o núcleo | `tsconfig` e `tsc --noEmit`        |
+| RNF-013 | Usar Vitest para os testes do núcleo.                                                                   | Confirmado para o núcleo | Configuração e testes executáveis  |
 
 > **Nota:** não foi definida meta numérica de cobertura de testes. Cobertura pode ser medida, mas não deve substituir análise dos cenários importantes.
 
