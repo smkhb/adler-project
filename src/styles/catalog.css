@@ -300,16 +300,13 @@ h2 {
 }
 
 .portrait {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 4.5rem;
   height: 4.5rem;
   border: 1px solid var(--border-strong);
   border-radius: .6rem;
-  background: linear-gradient(135deg, #1c1c1f, #0f0f11);
-  color: var(--muted);
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
+  background: var(--highlight);
+  object-fit: cover;
 }
 
 .adler h3 {
