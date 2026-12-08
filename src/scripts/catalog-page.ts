@@ -205,8 +205,8 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
 
   document.addEventListener("keydown", event => {
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("input, textarea, select, [contenteditable]")) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
     goToSearch();
   });
