@@ -1,0 +1,15 @@
+---
+import type { CollectionEntryRecommendation } from "../application/get-collection-entry-recommendations.js";
+
+interface Props {
+  item: CollectionEntryRecommendation;
+  qualifier: string | null;
+  noteId?: string;
+}
+
+const { item, qualifier, noteId }: Props = Astro.props;
+---
+{item.isMarked && <span class="marker">*</span>}
+{item.target.kind === "work" ? <cite>{item.displayName}</cite> : item.displayName}
+{noteId && <a href={`#${noteId}`} aria-label={`Nota da fonte sobre ${item.displayName}`}>¹</a>}
+{qualifier && <span class="qualifier"> ({qualifier})</span>}

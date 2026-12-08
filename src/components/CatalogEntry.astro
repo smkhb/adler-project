@@ -1,0 +1,108 @@
+---
+import type { Catalog1972Details, Catalog1972Entry } from "../application/catalog-1972.js";
+import type { HistoricalYear } from "../application/get-collection-entry-authors.js";
+import type { CollectionEntryRecommendation } from "../application/get-collection-entry-recommendations.js";
+import Recommendation from "./Recommendation.astro";
+
+interface Props {
+  entry: Catalog1972Entry;
+  groupMembers: Catalog1972Details["groupMembers"];
+}
+
+type RecommendationRow = {
+  item: CollectionEntryRecommendation;
+  children: CollectionEntryRecommendation[];
+};
+
+const { entry, groupMembers }: Props = Astro.props;
+const { authors, recommendations, originalText, notes, number } = entry;
+const entryName = (authors.length === 1 ? authors[0].name : recommendations[0]?.displayName)
+  ?? (authors.map(author => author.name).join(", ") || `Entrada ${number}`);
+const noteId = notes ? `nota-${number}` : undefined;
+const sourceDates = originalText.split("\n", 1)[0].match(/^\d+\. \*\*.+?\*\* \(([^)]+)\)/u)?.[1];
+
+function formatYear(date: HistoricalYear) {
+  const era = date.year < 0 ? " a.C." : "";
+  const precision = date.precision === "approximate" ? "c. " : "";
+  return `${precision}${Math.abs(date.year)}${era}`;
+}
+
+function formatDates(birth: HistoricalYear | null, death: HistoricalYear | null) {
+  if (birth && death) return `${formatYear(birth)}–${formatYear(death)}`;
+  if (birth) return `nasc. ${formatYear(birth)}`;
+  if (death) return `m. ${formatYear(death)}`;
+  return authors.length === 1 ? sourceDates : undefined;
+}
+
+const rows: RecommendationRow[] = [];
+for (const item of recommendations) {
+  const previous = rows.at(-1);
+  if (item.target.kind === "work" && previous?.item.target.kind === "workGroup"
+      && groupMembers.get(previous.item.target.id)?.includes(item.target.id)) {
+    previous.children.push(item);
+  } else {
+    rows.push({ item, children: [] });
+  }
+}
+---
+<li value={number}>
+  <details>
+    <summary>
+      <span class="number">{number}</span>
+      <span class="entry-name">{entryName}</span>
+      <span class="toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="entry-content">
+      <h2>{authors.length > 1 ? "Autores" : "Autor"}</h2>
+      {authors.length === 0 ? <p>Sem autoria indicada.</p> : (
+        <ul class:list={{ "single-author": authors.length === 1 }} role="list">
+          {authors.map(author => {
+            const dates = formatDates(author.birthYear, author.deathYear);
+            return (
+              <li>
+                <span>{author.isMarked && <strong class="marker">**</strong>}{author.name}{dates && ` (${dates})`}</span>
+                {author.nationality && <p>{author.nationality}</p>}
+                {author.biography && <p class="biography">{author.biography}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {rows.length > 0 && (
+        <>
+          <h2>{recommendations.length === 1 ? "Recomendação" : "Recomendações"}</h2>
+          <ul>
+            {rows.map(({ item, children }) => {
+              const sharedQualifier = children[0]?.qualifier;
+              const qualifier = item.qualifier ?? (
+                sharedQualifier && children.every(child => child.qualifier === sharedQualifier) ? sharedQualifier : null
+              );
+              return (
+                <li>
+                  <Recommendation item={item} qualifier={qualifier} noteId={item.displayName === "Contos" ? noteId : undefined} />
+                  {children.length > 0 && (
+                    <ul>
+                      {children.map(child => (
+                        <li><Recommendation item={child} qualifier={child.qualifier === qualifier ? null : child.qualifier} /></li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      <h2>Transcrição</h2>
+      <blockquote>{originalText}</blockquote>
+      {notes && (
+        <>
+          <h2 id={noteId}>Nota da fonte</h2>
+          <p class="source-note">{notes.replace(/^¹ \*([\s\S]+)\*$/u, "¹ $1")}</p>
+        </>
+      )}
+    </div>
+  </details>
+</li>

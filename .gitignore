@@ -1,2 +1,8 @@
 node_modules/
 fonte.pdf
+.astro/
+.amplify/
+dist/
+.env
+.env.*
+!.env.example

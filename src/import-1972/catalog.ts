@@ -1,6 +1,6 @@
 import type { CatalogEntry } from "./types.ts";
 
-// Source order from fonte.md. Author markers follow the printed appendix, pp. 352–364.
+// Source order from docs/fontes/fonte.md. Author markers follow the printed appendix, pp. 352–364.
 export const catalog: CatalogEntry[] = [
   {
     number: 1,
