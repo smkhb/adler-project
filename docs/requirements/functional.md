@@ -24,6 +24,7 @@
 | RF-007 | Exibir obras individuais, conjuntos de obras e recomendações associados à entrada. | Confirmado |
 | RF-008 | Mostrar qualificadores de recomendação (ex.: “especialmente”) e marcadores preservados da fonte. | Confirmado |
 | RF-009 | Permitir consultar o texto original da entrada, preservado no catálogo. | Confirmado |
+| RF-038 | Agrupar a lista em períodos editoriais, com atalhos acima da lista e cabeçalhos na ordem original. Os períodos cobrem as entradas de 1 ao total, em sequência, sem lacunas nem sobreposição. Não fazem parte da fonte e não alteram a numeração histórica. | Confirmado |
 
 ## 2. Pesquisa e ordenação — v1.0.0
 
