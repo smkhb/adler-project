@@ -84,8 +84,8 @@ Os campos `authors.birth_year`, `authors.death_year` e `works.original_year` sã
 | ID | Regra | Estado |
 | --- | --- | --- |
 | RN-028 | A importação não pode violar chaves, associações únicas ou RN-011. | Confirmado |
-| RN-029 | O processo de importação não deve alterar silenciosamente o texto histórico de uma entrada já revisada. | Proposto |
-| RN-030 | Reexecuções da importação devem ter política explícita de duplicatas e atualização. | Pendente |
+| RN-029 | A reimportação preserva a transcrição, a nota e os vínculos das entradas existentes. Correções de autoria, grupos e marcadores passam por revisão editorial explícita. | Confirmado |
+| RN-030 | A reimportação mantém entradas existentes com transcrição e nota idênticas. Se houver divergência em algum desses campos, relata a coleção, o número da entrada e as versões salva e recebida, e encerra antes de inserir entradas faltantes. | Confirmado para 1972 |
 | RN-031 | Informações editoriais adicionadas posteriormente devem ser distinguíveis da transcrição da fonte. | Confirmado (princípio do produto) |
 
 ## 6. Domínio público e edições — visão futura, não regras implementadas na V1
