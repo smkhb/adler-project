@@ -462,7 +462,7 @@ h2 {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 1.25rem;
-  align-items: start;
+  align-items: center;
 }
 
 .portrait {
@@ -482,9 +482,14 @@ h2 {
 }
 
 .adler .meta {
-  margin: .1rem 0 .7rem;
+  margin: .1rem 0 0;
   color: var(--muted);
   font-size: .85rem;
+}
+
+/* Full card width, on the same left edge as the portrait and the timeline. */
+.adler-bio {
+  margin-top: 1rem;
 }
 
 .timeline {
