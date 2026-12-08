@@ -2,12 +2,12 @@
 
 A public bibliographic catalog for exploring the reading lists recommended in ***How to Read a Book*** by Mortimer J. Adler (1940 and 1972 editions), built to let readers discover, search and relate authors, works and recommendations while staying faithful to the historical sources.
 
-> **Status: v0.2.0 PostgreSQL reads and 1972 import.**
+> **Status: v0.3.0 local 1972 web catalog.**
 > See [progress.md](progress.md) for scope and verification.
 
 ## Running the core locally
 
-Use Node.js 26.14.0 (also recorded in `.nvmrc`) and npm. From the repository root run:
+Use Node.js 24 (pinned in `.nvmrc`) and npm. From the repository root run:
 
 ```sh
 npm ci
@@ -18,6 +18,35 @@ npm run typecheck
 The unit tests run in memory. To run the integration suite, set `TEST_DATABASE_URL` to a PostgreSQL connection URL for a role with `CREATEDB` permission, then run `npm run test:integration`. The suite creates a uniquely named database, applies the committed migration and drops the test database after the run.
 
 The Drizzle schema is in `src/infrastructure/postgres/schema.ts`. Use `npx drizzle-kit generate` after a schema change and review the generated SQL. To apply committed migrations to a development database, set `DATABASE_URL` and run `npx drizzle-kit migrate`.
+
+## Prévia local do catálogo de 1972
+
+Com o PostgreSQL em execução, defina `DATABASE_URL` com o acesso de migração e siga os comandos de importação abaixo. Em seguida, defina `CATALOG_DATABASE_URL` com a URL da conta de leitura e execute:
+
+```sh
+npm run dev
+```
+
+Abra [localhost:4321](http://localhost:4321). Para conferir o pacote SSR do Amplify na sua máquina, use `npm run build` e inicie `node .amplify/compute/default/index.js` com a mesma variável de leitura. Esse comando atende o SSR na porta 3000. O build roda sem acesso ao PostgreSQL. Use `npm run dev` para conferir a página com todos os arquivos estáticos.
+
+### Prévia hospedada
+
+1. Crie um projeto dedicado numa organização **Supabase Free**. No painel, desligue **Enable Data API** em **Integrations → Data API**. Copie o endereço do **Session pooler** do diálogo **Connect**. Aplique a migração e importe a coleção usando `DATABASE_URL` com a conta administrativa. O relatório inicial deve indicar 137 inclusões e nenhum conflito. [Data API](https://supabase.com/docs/guides/api/securing-your-api) · [Conexão PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres)
+2. No PostgreSQL, crie um login exclusivo para o Astro com os seguintes privilégios. No `psql`, use `\password adler_catalog_reader` para definir a senha interativamente.
+
+   ```sql
+   CREATE ROLE adler_catalog_reader LOGIN;
+   ALTER ROLE adler_catalog_reader SET default_transaction_read_only = on;
+   GRANT CONNECT ON DATABASE postgres TO adler_catalog_reader;
+   GRANT USAGE ON SCHEMA public TO adler_catalog_reader;
+   GRANT SELECT ON public.collections, public.collection_entries, public.authors,
+     public.collection_entry_authors, public.recommendations, public.works,
+     public.work_groups, public.group_works TO adler_catalog_reader;
+   ```
+
+3. Na conta selecionada, confirme **Amplify Basic** e crie um app do **Amplify Gen 3** só de hospedagem. Vincule o repositório GitHub e a branch da prévia ao ambiente `preview`. Ative o controle de acesso do ambiente antes de disponibilizar o endereço de revisão. O arquivo `amplify.jsonc` configura o build SSR. [Configuração com Git](https://docs.aws.amazon.com/amplify/latest/userguide/continuous-deployment.html) · [Controle de acesso](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/access-control/)
+4. Salve `CATALOG_DATABASE_URL` como **segredo do ambiente preview** no Amplify. Use o host do Session pooler, porta `5432`, usuário `adler_catalog_reader.<project-ref>`, senha codificada para URL e `sslmode=verify-full`. A conta administrativa fica reservada à migração e à importação. [Segredos no Amplify](https://docs.aws.amazon.com/amplify/latest/userguide/environment-secrets.html)
+5. Abra a URL de revisão após o deploy e confirme que o acesso exige autenticação e que a lista tem 137 entradas. Confira os limites e o uso nos painéis dos dois serviços. O Supabase Free pode pausar o banco após uma semana de pouca atividade. [Cotas do Amplify Basic](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) · [Pausa no Supabase Free](https://supabase.com/docs/guides/platform/free-project-pausing)
 
 ## Importing the 1972 collection
 

@@ -4,18 +4,29 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --exclude \"tests/integration/**\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && astro check",
     "test:integration": "vitest run tests/integration",
-    "import:1972": "node src/import-1972/cli.ts"
+    "import:1972": "node src/import-1972/cli.ts",
+    "dev": "astro dev",
+    "build": "astro build"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@aws-amplifygen3/adapter-astro": "^1.0.1",
+    "astro": "^7.4.14",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": { "tar": "^8.1.5" }
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

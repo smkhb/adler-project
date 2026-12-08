@@ -1,0 +1,57 @@
+---
+import { catalog1972, type Catalog1972Details } from "../application/catalog-1972.js";
+import CatalogEntry from "../components/CatalogEntry.astro";
+import { getCatalogDatabase } from "../infrastructure/postgres/catalog-connection.js";
+import { readCatalog1972 } from "../infrastructure/postgres/collection-entry-details.js";
+import "../styles/catalog.css";
+
+let catalog: Catalog1972Details | null = null;
+try {
+  const result = await readCatalog1972(getCatalogDatabase());
+  if (result?.entries.length !== catalog1972.entryCount
+      || result.entries.some((entry, index) => entry.number !== index + 1)) {
+    throw new Error("The 1972 catalog is incomplete.");
+  }
+  catalog = result;
+} catch {
+  console.error("Unable to load the complete 1972 catalog.");
+  Astro.response.status = 503;
+  Astro.response.headers.set("Retry-After", "60");
+}
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Catálogo Adler — Edição de 1972</title>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <p>Edição de 1972</p>
+        <h1>Catálogo Adler</h1>
+      </header>
+
+      {catalog ? (
+        <>
+          <ol class="entries" role="list">
+            {catalog.entries.map(entry => <CatalogEntry entry={entry} groupMembers={catalog.groupMembers} />)}
+          </ol>
+          <ul class="legend" role="list">
+            <li><span class="marker">*</span> Recomendação incluída em <cite lang="en">Great Books of the Western World</cite>.</li>
+            <li><span class="marker">**</span> Autor incluído em <cite lang="en">Gateway to the Great Books</cite>.</li>
+          </ul>
+        </>
+      ) : (
+        <section class="unavailable">
+          <h2>Catálogo temporariamente indisponível</h2>
+          <p>Tente novamente em alguns instantes.</p>
+          <a href="/">Recarregar o catálogo</a>
+        </section>
+      )}
+    </main>
+  </body>
+</html>
