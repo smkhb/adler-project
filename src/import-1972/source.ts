@@ -1,3 +1,4 @@
+import { catalog1972 } from "../application/catalog-1972.ts";
 import { catalog } from "./catalog.ts";
 
 export function prepareCatalog(source: string) {
@@ -6,7 +7,9 @@ export function prepareCatalog(source: string) {
     throw new Error("Expected the concluding note for Contos¹.");
   }
   const blocks = sections[0].split(/\r?\n\r?\n(?=\d+\. )/);
-  if (blocks.length !== 137 || catalog.length !== 137) throw new Error("Expected 137 entries.");
+  if (blocks.length !== catalog1972.entryCount || catalog.length !== catalog1972.entryCount) {
+    throw new Error(`Expected ${catalog1972.entryCount} entries.`);
+  }
   const knownAuthors = new Set(catalog.flatMap(entry => entry.authors.map(author => author.name)));
   knownAuthors.add("Leopold Infeld"); // Named on the work in entry #131.
   return catalog.map((entry, index) => {

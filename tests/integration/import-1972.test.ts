@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { import1972 } from "../../src/import-1972/import.ts";
 import { getCollectionEntryDetails } from "../../src/application/get-collection-entry-details.js";
-import { createCollectionEntryDetailsRepository } from "../../src/infrastructure/postgres/collection-entry-details.js";
+import { createCollectionEntryDetailsRepository, readCatalog1972 } from "../../src/infrastructure/postgres/collection-entry-details.js";
 import { authors, collections, entries, entryAuthors, groupWorks, workAuthors, works } from "../../src/infrastructure/postgres/schema.js";
 
 const adminUrl = process.env.TEST_DATABASE_URL;
@@ -58,6 +58,13 @@ it("imports the 1972 source and preserves existing data on a rerun", async () =>
     expect.objectContaining({ number: 114, notes: note }),
   ]);
 
+  const catalog = await readCatalog1972(db);
+  expect(catalog?.entries.map(entry => [entry.number, entry.originalText, entry.notes])).toEqual(
+    stored.map(entry => [entry.number, entry.originalText, entry.notes]),
+  );
+  expect(catalog?.entries[1].authors).toEqual([]);
+  expect(catalog?.entries[2].authors[0].birthYear).toEqual({ year: -525, precision: "approximate" });
+
   const federalist = await getCollectionEntryDetails(repository, collectionId, 84);
   expect(federalist?.authors.map(author => author.name)).toEqual(["John Jay", "James Madison", "Alexander Hamilton"]);
   const ibsen = await getCollectionEntryDetails(repository, collectionId, 113);
@@ -66,6 +73,10 @@ it("imports the 1972 source and preserves existing data on a rerun", async () =>
   ]);
   const ibsenGroup = ibsen?.recommendations[0].target;
   expect(ibsenGroup?.kind).toBe("workGroup");
+  expect(catalog?.entries[83].authors).toEqual(federalist?.authors);
+  expect(catalog?.entries[112].recommendations).toEqual(ibsen?.recommendations);
+  const ibsenWorks = ibsen!.recommendations.slice(1).map(item => item.target.id);
+  expect(catalog?.groupMembers.get(ibsenGroup!.id)).toEqual(expect.arrayContaining(ibsenWorks));
   const members = await db.select({ title: works.title }).from(groupWorks)
     .innerJoin(works, eq(groupWorks.workId, works.id)).where(eq(groupWorks.workGroupId, ibsenGroup!.id));
   expect(members.map(member => member.title).sort()).toEqual(["Casa de Boneca", "Hedda Gabler", "O Pato Selvagem"]);
@@ -81,6 +92,8 @@ it("imports the 1972 source and preserves existing data on a rerun", async () =>
   expect(homer?.recommendations.map(({ displayName, isMarked }) => [displayName, isMarked])).toEqual([
     ["Ilíada", true], ["Odisseia", true],
   ]);
+
+  expect(catalog?.entries[0].recommendations).toEqual(homer?.recommendations);
 
   await db.update(entryAuthors).set({ isMarked: false }).where(eq(entryAuthors.authorId, einstein!.authors[0].authorId));
   expect(await import1972(db, source)).toEqual({ collectionId, inserted: 0, conflicts: [] });
@@ -105,4 +118,18 @@ it("reports both versions and leaves a partially populated collection intact on 
   expect(await db.select().from(entries)).toEqual([reviewed]);
   expect(await db.select().from(authors)).toEqual([]);
   expect(await db.select().from(works)).toEqual([]);
+});
+
+it("identifies the batch collection by both its name and its year", async () => {
+  await db.insert(collections).values([
+    { name: "Como Ler Livros (1972)", year: 1940 },
+    { name: "Outra coleção", year: 1972 },
+  ]);
+  expect(await readCatalog1972(db)).toBeNull();
+
+  await db.insert(collections).values([
+    { name: "Como Ler Livros (1972)", year: 1972 },
+    { name: "Como Ler Livros (1972)", year: 1972 },
+  ]);
+  await expect(readCatalog1972(db)).rejects.toThrow("Ambiguous 1972 catalog collection.");
 });

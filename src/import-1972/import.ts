@@ -1,22 +1,21 @@
 import { eq, sql } from "drizzle-orm";
+import { catalog1972 } from "../application/catalog-1972.ts";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { authors, collections, entries, entryAuthors, groupWorks, recommendations, workAuthors, workGroups, works } from "../infrastructure/postgres/schema.ts";
 import { prepareCatalog } from "./source.ts";
 import type { CatalogAuthor } from "./types.ts";
-
-const collectionName = "Como Ler Livros (1972)";
 
 export async function import1972(db: NodePgDatabase, source: string) {
   const catalog = prepareCatalog(source);
   return db.transaction(async tx => {
     // Serialize concurrent operators even before the collection exists.
     await tx.execute(sql`select pg_advisory_xact_lock(1972, 137)`);
-    const matches = await tx.select().from(collections).where(eq(collections.name, collectionName));
-    if (matches.length > 1 || (matches[0] && matches[0].year !== 1972)) {
+    const matches = await tx.select().from(collections).where(eq(collections.name, catalog1972.name));
+    if (matches.length > 1 || (matches[0] && matches[0].year !== catalog1972.year)) {
       throw new Error("Ambiguous collection identity for the 1972 import.");
     }
     const collection = matches[0] ?? (await tx.insert(collections).values({
-      name: collectionName, year: 1972, source: "Como Ler Livros, Apêndice A",
+      name: catalog1972.name, year: catalog1972.year, source: "Como Ler Livros, Apêndice A",
     }).returning())[0];
     const stored = await tx.select().from(entries).where(eq(entries.collectionId, collection.id)).for("update");
     const byNumber = new Map(stored.map(row => [row.number, row]));
