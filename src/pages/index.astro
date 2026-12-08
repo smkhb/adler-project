@@ -1,6 +1,9 @@
 ---
 import { catalog1972, type Catalog1972Details } from "../application/catalog-1972.js";
 import CatalogEntry from "../components/CatalogEntry.astro";
+import AboutAdler from "../components/editorial/AboutAdler.astro";
+import HowToRead from "../components/editorial/HowToRead.astro";
+import Introduction from "../components/editorial/Introduction.astro";
 import { getCatalogDatabase } from "../infrastructure/postgres/catalog-connection.js";
 import { readCatalog1972 } from "../infrastructure/postgres/collection-entry-details.js";
 import "../styles/catalog.css";
@@ -55,19 +58,17 @@ Astro.response.headers.set("Cache-Control", "no-store");
         </div>
       </header>
 
+      <Introduction />
+      <AboutAdler />
+      <HowToRead />
+
       <section id="catalogo">
         <p class="section-label">A lista</p>
         <h2>As {catalog1972.entryCount} entradas</h2>
         {catalog ? (
-          <>
-            <ol class="entries" role="list">
-              {catalog.entries.map(entry => <CatalogEntry entry={entry} groupMembers={catalog.groupMembers} />)}
-            </ol>
-            <ul class="legend" role="list">
-              <li><span class="marker">*</span> Recomendação incluída em <cite lang="en">Great Books of the Western World</cite>.</li>
-              <li><span class="marker">**</span> Autor incluído em <cite lang="en">Gateway to the Great Books</cite>.</li>
-            </ul>
-          </>
+          <ol class="entries" role="list">
+            {catalog.entries.map(entry => <CatalogEntry entry={entry} groupMembers={catalog.groupMembers} />)}
+          </ol>
         ) : (
           <div class="card card-pad unavailable">
             <h3>Catálogo temporariamente indisponível</h3>

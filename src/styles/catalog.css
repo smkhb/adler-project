@@ -278,6 +278,178 @@ h2 {
   padding: 1.25rem 1.35rem;
 }
 
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+}
+
+@media (max-width: 640px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- about Adler ---------- */
+
+.adler {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: .6rem;
+  background: linear-gradient(135deg, #1c1c1f, #0f0f11);
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+}
+
+.adler h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.adler .meta {
+  margin: .1rem 0 .7rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.timeline {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--border-strong);
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 .7rem 1rem;
+  color: var(--soft);
+  font-size: .875rem;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: .55rem;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.timeline li.key::before {
+  background: var(--accent);
+}
+
+.timeline time {
+  display: inline-block;
+  min-width: 3rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- how to read ---------- */
+
+.steps {
+  display: grid;
+  gap: 1rem;
+}
+
+.step {
+  display: flex;
+  gap: .85rem;
+}
+
+.step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: .45rem;
+  color: var(--muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.step h3 {
+  margin: .1rem 0 .2rem;
+  font-size: .92rem;
+  font-weight: 600;
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.legend-card {
+  display: grid;
+  gap: .6rem;
+}
+
+.legend-card h3 {
+  margin: 0 0 .25rem;
+  font-size: .92rem;
+  font-weight: 600;
+}
+
+.legend-row {
+  display: flex;
+  gap: .75rem;
+  align-items: baseline;
+  color: var(--soft);
+  font-size: .875rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .05rem .5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.gb {
+  border-color: #86a78966;
+  background: var(--accent-bg);
+  color: #b5cdb7;
+}
+
+.badge.gw {
+  border-color: #8fa3c466;
+  background: #8fa3c41a;
+  color: #b9c6dc;
+}
+
+.hint {
+  color: var(--subtle);
+  font-size: .75rem;
+}
+
+.legend-card .hint {
+  margin: .25rem 0 0;
+}
+
 .unavailable h3 {
   margin: 0 0 .35rem;
   font-size: 1.05rem;
@@ -381,8 +553,7 @@ details[open] .toggle::before {
   padding-inline-start: 1.25em;
 }
 
-.qualifier,
-.legend {
+.qualifier {
   color: var(--muted);
 }
 
@@ -396,13 +567,6 @@ blockquote {
   border: 1px solid var(--border);
   border-radius: .5rem;
   background: var(--highlight);
-}
-
-.legend {
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: .9rem;
 }
 
 blockquote,
