@@ -26,6 +26,10 @@ function datesFor(author: Catalog1972Entry["authors"][number]) {
     ?? (authors.length === 1 ? sourceDates : undefined);
 }
 
+// Search and sort fields read by src/scripts/catalog-page.ts (RF-010 to RF-015).
+const searchAuthors = authors.length > 0 ? authors.map(author => author.name) : [entryName];
+const searchWorks = recommendations.map(item => item.displayName);
+
 const rows: RecommendationRow[] = [];
 for (const item of recommendations) {
   const previous = rows.at(-1);
@@ -37,7 +41,15 @@ for (const item of recommendations) {
   }
 }
 ---
-<li class="entry" id={`entrada-${number}`} value={number}>
+<li
+  class="entry"
+  id={`entrada-${number}`}
+  value={number}
+  data-number={number}
+  data-authors={searchAuthors.join("\n")}
+  data-works={searchWorks.join("\n")}
+  data-sort-key={searchAuthors[0]}
+>
   <details>
     <summary>
       <span class="num">{number}</span>
