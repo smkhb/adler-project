@@ -170,8 +170,16 @@ cite {
 }
 
 @supports (animation-timeline: scroll()) {
+  /* Longhands only, and the timeline under another selector: the production minifier would
+     otherwise fold them into one `animation` shorthand with the timeline inside, which Chrome
+     rejects, leaving the line at scaleX(0). */
   .progress {
-    animation: grow linear both;
+    animation-name: grow;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .topbar .progress {
     animation-timeline: scroll(root);
   }
 
