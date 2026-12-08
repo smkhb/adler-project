@@ -10,8 +10,11 @@
   --border-strong: #3f3f46;
   --highlight: #1c1c1f;
   --focus: #a1a1aa;
-  --accent: #86a789;
-  --accent-bg: #86a7891a;
+  /* Colours taken from the hero image: cypress green and weathered stone. */
+  --accent: #7fa36c;
+  --accent-bg: #9cbf8a26;
+  --stone: #d8bf8c;
+  --stone-bg: #d8bf8c24;
   --paper: #e9e4d6;
   --radius: .75rem;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -590,15 +593,15 @@ h2 {
 }
 
 .badge.gb {
-  border-color: #86a78966;
+  border-color: #9cbf8a80;
   background: var(--accent-bg);
-  color: #b5cdb7;
+  color: #c3dcb4;
 }
 
 .badge.gw {
-  border-color: #8fa3c466;
-  background: #8fa3c41a;
-  color: #b9c6dc;
+  border-color: #d8bf8c80;
+  background: var(--stone-bg);
+  color: #ecdbb4;
 }
 
 .hint {
