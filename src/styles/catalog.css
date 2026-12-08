@@ -12,7 +12,10 @@
   --focus: #a1a1aa;
   --accent: #86a789;
   --accent-bg: #86a7891a;
+  --paper: #e9e4d6;
   --radius: .75rem;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-io: cubic-bezier(.4, 0, .2, 1);
 }
 
 * {
@@ -64,21 +67,17 @@ cite {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--border);
   background: #09090bcc;
   backdrop-filter: blur(10px);
-  transition: border-color .2s;
-}
-
-.topbar.scrolled {
-  border-color: var(--border);
 }
 
 .topbar .wrap {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 3.5rem;
+  height: 3.6rem;
 }
 
 .brand {
@@ -92,22 +91,32 @@ cite {
 
 .brand-mark {
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  flex: none;
 }
 
 .nav {
   display: flex;
+  align-items: center;
   gap: .25rem;
   margin-left: auto;
 }
 
 .nav a {
-  padding: .35rem .65rem;
+  display: flex;
+  align-items: baseline;
+  gap: .3rem;
+  padding: .4rem .6rem;
   border-radius: .4rem;
   color: var(--muted);
   font-size: .85rem;
   text-decoration: none;
+}
+
+.nav a i {
+  color: var(--subtle);
+  font-size: .7rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .nav a:hover {
@@ -115,9 +124,82 @@ cite {
   color: var(--foreground);
 }
 
+.nav a.on {
+  color: var(--foreground);
+}
+
+.nav a.on i {
+  color: var(--paper);
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 2rem;
+  padding: 0 .4rem 0 .7rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--subtle);
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.nav-search:hover {
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+/* Reading progress: a 1px line over the bar's bottom border. */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--paper);
+  opacity: .7;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a {
+    transition: color .15s var(--ease-io), background .15s var(--ease-io);
+  }
+
+  .nav a i {
+    transition: color .15s var(--ease-io);
+  }
+
+  .nav-search {
+    transition: border-color .15s var(--ease-io), color .15s var(--ease-io);
+  }
+}
+
+/* Mobile: only the brand and the search button. */
 @media (max-width: 640px) {
   .nav {
     display: none;
+  }
+
+  .nav-search {
+    margin-left: auto;
   }
 }
 
@@ -132,8 +214,19 @@ main {
   align-content: end;
   min-height: clamp(16rem, 44vw, 22rem);
   padding: clamp(1.25rem, 5vw, 2.25rem);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* The image sits on its own layer so the opening animation can move it. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
     linear-gradient(to top, #09090bf7, #09090b80 45%, transparent 80%),
     linear-gradient(90deg, #09090bb0, #09090b10),
@@ -178,7 +271,91 @@ h1 {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Primary hero action: paper-coloured, the only filled button on the hero. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  height: 2.6rem;
+  padding: 0 1.05rem;
+  border-radius: .45rem;
+  background: var(--paper);
+  color: #141310;
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #f4f0e4;
+}
+
+.cta:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 3px;
+}
+
+.cta:active {
+  transform: translateY(1px);
+}
+
+.cta .arr {
+  display: inline-block;
+}
+
+.cta:hover .arr {
+  transform: translateY(2px);
+}
+
+/* Secondary hero action: a text link, not a button. */
+.link-arr {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem 0;
+  color: var(--soft);
+  font-size: .9rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.link-arr span {
+  display: inline-block;
+}
+
+.link-arr:hover,
+.link-arr:focus-visible {
+  color: var(--foreground);
+}
+
+.link-arr:hover span {
+  transform: translateX(3px);
+}
+
+.link-arr:active {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta {
+    transition: background .15s var(--ease-io), transform .12s var(--ease-io);
+  }
+
+  .cta .arr {
+    transition: transform .25s var(--ease);
+  }
+
+  .link-arr {
+    transition: color .15s var(--ease-io);
+  }
+
+  .link-arr span {
+    transition: transform .2s var(--ease);
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -202,16 +379,6 @@ h1 {
 
 .btn:hover {
   background: var(--highlight);
-}
-
-.btn.primary {
-  border-color: var(--foreground);
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.btn.primary:hover {
-  background: #e4e4e7;
 }
 
 .btn.sm {

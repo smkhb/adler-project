@@ -40,13 +40,20 @@ const periodStartingAt = new Map(periods1972.map(period => [period.first, period
   <body>
     <header class="topbar" id="topbar">
       <div class="wrap">
-        <a class="brand" href="#top"><img class="brand-mark" src="/favicon.svg" width="24" height="24" alt="" />Catálogo Adler</a>
+        <a class="brand" href="#top" aria-label="Catálogo Adler, início">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M4.5 8h15M6 8v10M10 8v10M14 8v10M18 8v10M4 18h16M3 21h18" /></svg>
+          Catálogo Adler
+        </a>
         <nav class="nav" aria-label="Seções">
-          <a href="#sobre">Sobre</a>
-          <a href="#como-usar">Como usar</a>
-          <a href="#catalogo">Catálogo</a>
-          <a href="#faq">Perguntas</a>
+          <a href="#sobre"><i>§1</i>Sobre</a>
+          <a href="#como-usar"><i>§2</i>Como usar</a>
+          <a href="#catalogo"><i>§3</i>Catálogo</a>
+          <a href="#faq"><i>§4</i>Perguntas</a>
         </nav>
+        {catalog && (
+          <button class="nav-search" id="nav-search" type="button" hidden>Buscar autor <kbd aria-hidden="true">/</kbd></button>
+        )}
+        <span class="progress" aria-hidden="true"></span>
       </div>
     </header>
 
@@ -59,8 +66,8 @@ const periodStartingAt = new Map(periods1972.map(period => [period.first, period
         <h1>Catálogo Adler</h1>
         <p class="lede">As {catalog1972.entryCount} entradas da lista de leituras de <cite lang="en">How to Read a Book</cite>, de Homero a Soljenítsin. Três milênios de livros que, segundo Adler, valem ser lidos mais de uma vez.</p>
         <div class="actions">
-          <a class="btn primary" href="#catalogo">Explorar a lista ↓</a>
-          <a class="btn" href="#sobre">Quem foi Adler?</a>
+          <a class="cta" href="#catalogo">Explorar a lista <span class="arr" aria-hidden="true">↓</span></a>
+          <a class="link-arr" href="#sobre">Quem foi Adler <span aria-hidden="true">→</span></a>
         </div>
       </header>
 
