@@ -15,7 +15,7 @@ npm test
 npm run typecheck
 ```
 
-The unit tests run in memory. To run the integration suite, set `TEST_DATABASE_URL` to a PostgreSQL connection URL for a role with `CREATEDB` permission, then run `npm run test:integration`. The suite creates a uniquely named database, applies the committed migration and drops the test database after the run.
+The unit tests run in memory. To run the integration suite, set `TEST_DATABASE_URL` to a PostgreSQL connection URL for a role with `CREATEDB` and `CREATEROLE` permissions, then run `npm run test:integration`. The suite creates a uniquely named database, applies the committed migrations and drops the test database after the run. The migrations also create the cluster-wide `adler_catalog_reader` role, which stays after the run.
 
 The Drizzle schema is in `src/infrastructure/postgres/schema.ts`. Use `npx drizzle-kit generate` after a schema change and review the generated SQL. To apply committed migrations to a development database, set `DATABASE_URL` and run `npx drizzle-kit migrate`.
 
@@ -32,16 +32,10 @@ Abra [localhost:4321](http://localhost:4321). Para conferir o pacote SSR do Ampl
 ### Prévia hospedada
 
 1. Crie um projeto dedicado numa organização **Supabase Free**. No painel, desligue **Enable Data API** em **Integrations → Data API**. Copie o endereço do **Session pooler** do diálogo **Connect**. Aplique a migração e importe a coleção usando `DATABASE_URL` com a conta administrativa. O relatório inicial deve indicar 137 inclusões e nenhum conflito. [Data API](https://supabase.com/docs/guides/api/securing-your-api) · [Conexão PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres)
-2. No PostgreSQL, crie um login exclusivo para o Astro com os seguintes privilégios. No `psql`, use `\password adler_catalog_reader` para definir a senha interativamente.
+2. A migração `0001_catalog_permissions` cria o papel `adler_catalog_reader` sem login, com leitura apenas nas tabelas usadas pelo catálogo, e liga o RLS em todas as tabelas. No Supabase, ela também retira dos papéis `anon` e `authenticated` todo acesso às tabelas do catálogo. Defina a senha do leitor no **SQL Editor**, fora do repositório:
 
    ```sql
-   CREATE ROLE adler_catalog_reader LOGIN;
-   ALTER ROLE adler_catalog_reader SET default_transaction_read_only = on;
-   GRANT CONNECT ON DATABASE postgres TO adler_catalog_reader;
-   GRANT USAGE ON SCHEMA public TO adler_catalog_reader;
-   GRANT SELECT ON public.collections, public.collection_entries, public.authors,
-     public.collection_entry_authors, public.recommendations, public.works,
-     public.work_groups, public.group_works TO adler_catalog_reader;
+   ALTER ROLE adler_catalog_reader WITH LOGIN PASSWORD '<senha forte>';
    ```
 
 3. Na conta selecionada, confirme **Amplify Basic** e crie um app do **Amplify Gen 3** só de hospedagem. Vincule o repositório GitHub e a branch da prévia ao ambiente `preview`. Ative o controle de acesso do ambiente antes de disponibilizar o endereço de revisão. O arquivo `amplify.jsonc` configura o build SSR. [Configuração com Git](https://docs.aws.amazon.com/amplify/latest/userguide/continuous-deployment.html) · [Controle de acesso](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/access-control/)
