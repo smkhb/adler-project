@@ -93,3 +93,20 @@ O comando `npm run import:1972` carrega as 137 entradas do Apêndice A de *Como 
 A política editorial aprovada para RN-029 e RN-030 preserva entradas existentes. A reexecução sem divergência de transcrição ou nota pode preencher entradas faltantes. Se houver conflito, o comando mantém a coleção intacta e relata a entrada e as duas versões. Correções de autoria, grupos e marcadores passam por revisão editorial explícita.
 
 Em PostgreSQL 17 descartável, a migração aplicou com sucesso, a primeira execução inseriu 137 entradas e a segunda inseriu zero. Um conflito simulado na entrada 114 retornou as duas versões em JSON, preservou a revisão e encerrou com código `1`. Também passaram os 15 testes de integração, os 40 testes unitários e a checagem de tipos.
+
+[38;2;248;248;242m## 2026-12-08 · `db:setup` e permissões do catálogo no Supabase[0m
+
+[38;2;248;248;242m**Branch** `feat/catalog-web-1972`[0m
+
+[38;2;248;248;242m`npm run db:setup` aplica as migrations e executa a importação de 1972 em um único comando. Ele lê o `.env` quando o arquivo existe. Os erros informam a etapa e o código do PostgreSQL, sem a URL de conexão.[0m
+
+[38;2;248;248;242mA conferência somente leitura no Supabase confirmou que a importação já estava completa. As contagens das nove tabelas batem com `docs/fontes/fonte.md`, e os textos e notas das 137 entradas são idênticos à fonte. A coleção tem id 4 porque as tentativas que falharam antes foram desfeitas em transação.[0m
+
+[38;2;248;248;242mA migration `0001_catalog_permissions` cria o papel `adler_catalog_reader`, sem login e sem senha, com `SELECT` nas oito tabelas que a página lê. Ela liga o RLS nas nove tabelas, com política de leitura só para esse papel. Onde os papéis `anon` e `authenticated` do Supabase existem, ela revoga os acessos que eles tinham nas tabelas atuais e nas futuras (RNF-027). Antes, a anon key permitia apagar o catálogo pela Data API.[0m
+
+[38;2;248;248;242mOs três testes de integração novos passaram, assim como as outras duas suítes (19 testes). As cinco rodadas foram feitas a partir de um cluster sem o papel, para exercitar a criação concorrente. Uma simulação com `anon` e `authenticated` mostrou as 63 permissões de cada papel caindo para zero. No Supabase, `db:setup` aplicou a `0001` e a importação relatou `inserted: 0` e nenhum conflito. Depois disso, `anon` e `authenticated` ficaram sem permissões, o RLS está ligado em 9 de 9 tabelas e o leitor tem `SELECT` em 8.[0m
+
+[38;2;248;248;242m### Próximo[0m
+
+[38;2;248;248;242m- Definir a senha de `adler_catalog_reader` no SQL Editor e configurar `CATALOG_DATABASE_URL` no `.env` e no Amplify.[0m
+[38;2;248;248;242m- Testes da camada web, acessibilidade do accordion e o PR da v0.3.0.[0m
