@@ -10,9 +10,16 @@
   --border-strong: #3f3f46;
   --highlight: #1c1c1f;
   --focus: #a1a1aa;
-  --accent: #86a789;
-  --accent-bg: #86a7891a;
+  /* Colours taken from the hero image: cypress green and weathered stone. */
+  --accent: #7fa36c;
+  --accent-bg: #9cbf8a26;
+  --stone: #d8bf8c;
+  --stone-bg: #d8bf8c24;
+  --paper: #e9e4d6;
   --radius: .75rem;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-io: cubic-bezier(.4, 0, .2, 1);
+  interpolate-size: allow-keywords;
 }
 
 * {
@@ -64,21 +71,17 @@ cite {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--border);
   background: #09090bcc;
   backdrop-filter: blur(10px);
-  transition: border-color .2s;
-}
-
-.topbar.scrolled {
-  border-color: var(--border);
 }
 
 .topbar .wrap {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 3.5rem;
+  height: 3.6rem;
 }
 
 .brand {
@@ -92,22 +95,32 @@ cite {
 
 .brand-mark {
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  flex: none;
 }
 
 .nav {
   display: flex;
+  align-items: center;
   gap: .25rem;
   margin-left: auto;
 }
 
 .nav a {
-  padding: .35rem .65rem;
+  display: flex;
+  align-items: baseline;
+  gap: .3rem;
+  padding: .4rem .6rem;
   border-radius: .4rem;
   color: var(--muted);
   font-size: .85rem;
   text-decoration: none;
+}
+
+.nav a i {
+  color: var(--subtle);
+  font-size: .7rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .nav a:hover {
@@ -115,9 +128,82 @@ cite {
   color: var(--foreground);
 }
 
+.nav a.on {
+  color: var(--foreground);
+}
+
+.nav a.on i {
+  color: var(--paper);
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 2rem;
+  padding: 0 .4rem 0 .7rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--subtle);
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.nav-search:hover {
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+/* Reading progress: a 1px line over the bar's bottom border. */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--paper);
+  opacity: .7;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a {
+    transition: color .15s var(--ease-io), background .15s var(--ease-io);
+  }
+
+  .nav a i {
+    transition: color .15s var(--ease-io);
+  }
+
+  .nav-search {
+    transition: border-color .15s var(--ease-io), color .15s var(--ease-io);
+  }
+}
+
+/* Mobile: only the brand and the search button. */
 @media (max-width: 640px) {
   .nav {
     display: none;
+  }
+
+  .nav-search {
+    margin-left: auto;
   }
 }
 
@@ -132,8 +218,19 @@ main {
   align-content: end;
   min-height: clamp(16rem, 44vw, 22rem);
   padding: clamp(1.25rem, 5vw, 2.25rem);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* The image sits on its own layer so the opening animation can move it. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
     linear-gradient(to top, #09090bf7, #09090b80 45%, transparent 80%),
     linear-gradient(90deg, #09090bb0, #09090b10),
@@ -178,7 +275,91 @@ h1 {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Primary hero action: paper-coloured, the only filled button on the hero. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  height: 2.6rem;
+  padding: 0 1.05rem;
+  border-radius: .45rem;
+  background: var(--paper);
+  color: #141310;
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #f4f0e4;
+}
+
+.cta:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 3px;
+}
+
+.cta:active {
+  transform: translateY(1px);
+}
+
+.cta .arr {
+  display: inline-block;
+}
+
+.cta:hover .arr {
+  transform: translateY(2px);
+}
+
+/* Secondary hero action: a text link, not a button. */
+.link-arr {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem 0;
+  color: var(--soft);
+  font-size: .9rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.link-arr span {
+  display: inline-block;
+}
+
+.link-arr:hover,
+.link-arr:focus-visible {
+  color: var(--foreground);
+}
+
+.link-arr:hover span {
+  transform: translateX(3px);
+}
+
+.link-arr:active {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta {
+    transition: background .15s var(--ease-io), transform .12s var(--ease-io);
+  }
+
+  .cta .arr {
+    transition: transform .25s var(--ease);
+  }
+
+  .link-arr {
+    transition: color .15s var(--ease-io);
+  }
+
+  .link-arr span {
+    transition: transform .2s var(--ease);
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -202,16 +383,6 @@ h1 {
 
 .btn:hover {
   background: var(--highlight);
-}
-
-.btn.primary {
-  border-color: var(--foreground);
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.btn.primary:hover {
-  background: #e4e4e7;
 }
 
 .btn.sm {
@@ -291,7 +462,7 @@ h2 {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 1.25rem;
-  align-items: start;
+  align-items: center;
 }
 
 .portrait {
@@ -311,9 +482,14 @@ h2 {
 }
 
 .adler .meta {
-  margin: .1rem 0 .7rem;
+  margin: .1rem 0 0;
   color: var(--muted);
   font-size: .85rem;
+}
+
+/* Full card width, on the same left edge as the portrait and the timeline. */
+.adler-bio {
+  margin-top: 1rem;
 }
 
 .timeline {
@@ -422,15 +598,15 @@ h2 {
 }
 
 .badge.gb {
-  border-color: #86a78966;
+  border-color: #9cbf8a80;
   background: var(--accent-bg);
-  color: #b5cdb7;
+  color: #c3dcb4;
 }
 
 .badge.gw {
-  border-color: #8fa3c466;
-  background: #8fa3c41a;
-  color: #b9c6dc;
+  border-color: #d8bf8c80;
+  background: var(--stone-bg);
+  color: #ecdbb4;
 }
 
 .hint {
@@ -724,7 +900,7 @@ details[open] > summary .chev::before {
 
 @media (prefers-reduced-motion: no-preference) {
   .chev::before {
-    transition: transform .15s;
+    transition: transform .25s var(--ease);
   }
 }
 
@@ -863,6 +1039,12 @@ details[open] > summary .chev::before {
 
 .source-arrow {
   display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .source-arrow {
+    transition: transform .25s var(--ease);
+  }
 }
 
 .source pre {
@@ -1042,5 +1224,122 @@ details[open] > summary .chev::before {
 @media (prefers-reduced-motion: no-preference) {
   .to-top {
     transition: opacity .2s, transform .2s, visibility .2s;
+  }
+}
+
+/* ---------- motion ----------
+   Only transform and opacity move (the hero image also eases its filter), with --ease or
+   --ease-io. Everything here is off under prefers-reduced-motion: reduce. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Opening "off the press", once on load: the image settles from a harsher grey print and the
+     hero text rises in sequence. */
+  .hero::before {
+    animation: ink 1.1s var(--ease) both;
+  }
+
+  .hero > * {
+    animation: rise .3s var(--ease) both;
+  }
+
+  .hero > :nth-child(2) {
+    animation-delay: .08s;
+  }
+
+  .hero > :nth-child(3) {
+    animation-delay: .16s;
+  }
+
+  .hero > :nth-child(4) {
+    animation-delay: .24s;
+  }
+
+  /* Reordering slides each entry to its new place (view-transition-name set per entry). */
+  ::view-transition-group(*) {
+    animation-duration: .3s;
+    animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  /* Arriving at #entrada-N: the row lights up in translucent paper, then fades. */
+  .entry > details > summary {
+    position: relative;
+  }
+
+  .entry > details > summary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #e9e4d61f;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .entry.flash > details > summary::after {
+    animation: flash 1.4s var(--ease-io);
+  }
+}
+
+/* Accordions open to their real height. Browsers without these features just open them. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size .28s var(--ease), content-visibility .28s allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+
+    .entry .body,
+    .faq p,
+    .source pre {
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity .2s var(--ease-io) .06s, transform .25s var(--ease) .06s;
+    }
+
+    details[open] > .body,
+    .faq details[open] > p,
+    .source[open] > pre {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@keyframes ink {
+  from {
+    filter: contrast(1.8) brightness(.55) grayscale(1);
+    transform: scale(1.03);
+  }
+
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flash {
+  0%,
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }

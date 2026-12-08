@@ -1,20 +1,71 @@
 import { matches, orderEntries, type ListEntry, type SearchScope, type SortDirection } from "./catalog-list.js";
 
-// Top bar border and back-to-top button, both driven by the scroll position.
-const topbar = document.getElementById("topbar");
-const toTop = document.getElementById("to-top");
-const onScroll = () => {
-  topbar?.classList.toggle("scrolled", scrollY > 8);
-  toTop?.classList.toggle("show", scrollY > 900);
-};
-addEventListener("scroll", onScroll, { passive: true });
-onScroll();
-
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = (): ScrollBehavior => (reducedMotion.matches ? "auto" : "smooth");
+
+// Back-to-top button, shown once the reader is well into the page.
+const toTop = document.getElementById("to-top");
+const syncToTop = () => toTop?.classList.toggle("show", scrollY > 900);
+addEventListener("scroll", syncToTop, { passive: true });
+syncToTop();
 toTop?.addEventListener("click", () => {
-  scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
-  document.querySelector<HTMLElement>(".brand")?.focus();
+  scrollTo({ top: 0, behavior: scrollBehavior() });
+  document.querySelector<HTMLElement>(".brand")?.focus({ preventScroll: true });
 });
+
+// Reading progress: CSS drives it with a scroll timeline; this covers browsers without one.
+const progress = document.querySelector<HTMLElement>(".topbar .progress");
+if (progress && !CSS.supports("animation-timeline: scroll()")) {
+  const syncProgress = () => {
+    const scrollable = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${scrollable > 0 ? Math.min(scrollY / scrollable, 1) : 0})`;
+  };
+  addEventListener("scroll", syncProgress, { passive: true });
+  addEventListener("resize", syncProgress, { passive: true });
+  syncProgress();
+}
+
+setUpScrollSpy();
+
+// Arriving at #entrada-N (on load or by link): open it, centre it and flash its row once.
+function highlightHashEntry() {
+  const entry = location.hash.startsWith("#entrada-") ? document.getElementById(location.hash.slice(1)) : null;
+  if (!entry?.classList.contains("entry") || entry.hidden) return;
+  entry.querySelector(":scope > details")?.setAttribute("open", "");
+  entry.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+  entry.classList.remove("flash");
+  void entry.offsetWidth; // restart the animation when the same entry is linked twice
+  entry.classList.add("flash");
+}
+addEventListener("hashchange", highlightHashEntry);
+highlightHashEntry();
+
+/**
+ * Highlights the top-bar link of the section being read: the last section whose top has passed
+ * 40% of the viewport height. The observer only watches that line, so nothing runs on every
+ * scroll event; each crossing re-reads the four section positions.
+ */
+function setUpScrollSpy() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav a[href^='#']")];
+  const sections = links
+    .map(link => document.getElementById(link.hash.slice(1)))
+    .filter((section): section is HTMLElement => section !== null);
+  if (sections.length === 0) return;
+
+  const update = () => {
+    const line = innerHeight * .4;
+    const current = sections.filter(section => section.getBoundingClientRect().top < line).at(-1);
+    for (const link of links) {
+      const on = link.hash === `#${current?.id}`;
+      link.classList.toggle("on", on);
+      if (on) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  // The root is the top 40% of the viewport: a section's top crossing its bottom edge fires.
+  const observer = new IntersectionObserver(update, { rootMargin: "0px 0px -60% 0px" });
+  for (const section of sections) observer.observe(section);
+}
 
 // Search and ordering run on the server-rendered list. Without JavaScript the toolbar stays
 // hidden and the list keeps working with native <details>.
@@ -118,11 +169,17 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
     sortHint.hidden = !keep.checked;
   }
 
+  /** Order changes slide the entries into place; typing a search never animates. */
+  function renderSliding() {
+    if (reducedMotion.matches || !document.startViewTransition) render();
+    else document.startViewTransition(render);
+  }
+
   query.addEventListener("input", render);
-  sort.addEventListener("change", render);
+  sort.addEventListener("change", renderSliding);
   keep.addEventListener("change", () => {
     syncSortControls();
-    render();
+    renderSliding();
   });
 
   document.getElementById("clear")?.addEventListener("click", () => {
@@ -137,16 +194,26 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
     expandAll.textContent = open ? "Recolher tudo" : "Expandir tudo";
   });
 
+  // The top-bar button and the "/" key both bring the reader to the search field.
+  const catalogSection = document.getElementById("catalogo");
+  const goToSearch = () => {
+    catalogSection?.scrollIntoView({ behavior: scrollBehavior() });
+    query.focus({ preventScroll: true });
+  };
+  const navSearch = document.getElementById("nav-search");
+  navSearch?.addEventListener("click", goToSearch);
+
   document.addEventListener("keydown", event => {
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("input, textarea, select, [contenteditable]")) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
-    query.focus();
+    goToSearch();
   });
 
   // The browser may restore form state on reload, so derive everything from the controls.
   syncSortControls();
   toolbar.hidden = false;
+  if (navSearch) navSearch.hidden = false;
   render();
 }
