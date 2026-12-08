@@ -27,6 +27,19 @@ if (progress && !CSS.supports("animation-timeline: scroll()")) {
 
 setUpScrollSpy();
 
+// Arriving at #entrada-N (on load or by link): open it, centre it and flash its row once.
+function highlightHashEntry() {
+  const entry = location.hash.startsWith("#entrada-") ? document.getElementById(location.hash.slice(1)) : null;
+  if (!entry?.classList.contains("entry") || entry.hidden) return;
+  entry.querySelector(":scope > details")?.setAttribute("open", "");
+  entry.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+  entry.classList.remove("flash");
+  void entry.offsetWidth; // restart the animation when the same entry is linked twice
+  entry.classList.add("flash");
+}
+addEventListener("hashchange", highlightHashEntry);
+highlightHashEntry();
+
 /**
  * Highlights the top-bar link of the section being read: the last section whose top has passed
  * 40% of the viewport height. The observer only watches that line, so nothing runs on every
@@ -156,11 +169,17 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
     sortHint.hidden = !keep.checked;
   }
 
+  /** Order changes slide the entries into place; typing a search never animates. */
+  function renderSliding() {
+    if (reducedMotion.matches || !document.startViewTransition) render();
+    else document.startViewTransition(render);
+  }
+
   query.addEventListener("input", render);
-  sort.addEventListener("change", render);
+  sort.addEventListener("change", renderSliding);
   keep.addEventListener("change", () => {
     syncSortControls();
-    render();
+    renderSliding();
   });
 
   document.getElementById("clear")?.addEventListener("click", () => {
