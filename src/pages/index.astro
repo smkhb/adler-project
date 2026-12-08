@@ -1,6 +1,12 @@
 ---
 import { catalog1972, type Catalog1972Details } from "../application/catalog-1972.js";
+import { periods1972 } from "../application/periods-1972.js";
 import CatalogEntry from "../components/CatalogEntry.astro";
+import AboutAdler from "../components/editorial/AboutAdler.astro";
+import Faq from "../components/editorial/Faq.astro";
+import HowToRead from "../components/editorial/HowToRead.astro";
+import Introduction from "../components/editorial/Introduction.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import { getCatalogDatabase } from "../infrastructure/postgres/catalog-connection.js";
 import { readCatalog1972 } from "../infrastructure/postgres/collection-entry-details.js";
 import "../styles/catalog.css";
@@ -19,6 +25,8 @@ try {
   Astro.response.headers.set("Retry-After", "60");
 }
 Astro.response.headers.set("Cache-Control", "no-store");
+
+const periodStartingAt = new Map(periods1972.map(period => [period.first, period]));
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -27,31 +35,114 @@ Astro.response.headers.set("Cache-Control", "no-store");
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Catálogo Adler — Edição de 1972</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main>
+    <header class="topbar" id="topbar">
+      <div class="wrap">
+        <a class="brand" href="#top"><img class="brand-mark" src="/favicon.svg" width="24" height="24" alt="" />Catálogo Adler</a>
+        <nav class="nav" aria-label="Seções">
+          <a href="#sobre">Sobre</a>
+          <a href="#como-usar">Como usar</a>
+          <a href="#catalogo">Catálogo</a>
+          <a href="#faq">Perguntas</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" id="top">
       <header class="hero">
-        <p>Edição de 1972</p>
+        <div class="eyebrow">
+          <span class="chip">Edição revista de 1972</span>
+          <span class="chip">Mortimer J. Adler &amp; Charles Van Doren</span>
+        </div>
         <h1>Catálogo Adler</h1>
+        <p class="lede">As {catalog1972.entryCount} entradas da lista de leituras de <cite lang="en">How to Read a Book</cite>, de Homero a Soljenítsin. Três milênios de livros que, segundo Adler, valem ser lidos mais de uma vez.</p>
+        <div class="actions">
+          <a class="btn primary" href="#catalogo">Explorar a lista ↓</a>
+          <a class="btn" href="#sobre">Quem foi Adler?</a>
+        </div>
       </header>
 
-      {catalog ? (
-        <>
-          <ol class="entries" role="list">
-            {catalog.entries.map(entry => <CatalogEntry entry={entry} groupMembers={catalog.groupMembers} />)}
-          </ol>
-          <ul class="legend" role="list">
-            <li><span class="marker">*</span> Recomendação incluída em <cite lang="en">Great Books of the Western World</cite>.</li>
-            <li><span class="marker">**</span> Autor incluído em <cite lang="en">Gateway to the Great Books</cite>.</li>
-          </ul>
-        </>
-      ) : (
-        <section class="unavailable">
-          <h2>Catálogo temporariamente indisponível</h2>
-          <p>Tente novamente em alguns instantes.</p>
-          <a href="/">Recarregar o catálogo</a>
-        </section>
-      )}
+      <Introduction />
+      <AboutAdler />
+      <HowToRead />
+
+      <section id="catalogo">
+        <p class="section-label">A lista</p>
+        <h2>As {catalog1972.entryCount} entradas</h2>
+        {catalog ? (
+          <>
+            <div class="toolbar" id="toolbar" role="search" hidden>
+              <div class="search-row">
+                <div class="seg" role="group" aria-label="Pesquisar por">
+                  <button type="button" aria-pressed="true" data-scope="author">Autor</button>
+                  <button type="button" aria-pressed="false" data-scope="work">Obra</button>
+                </div>
+                <label class="input">
+                  <span class="input-icon" aria-hidden="true">⌕</span>
+                  <input id="q" type="search" placeholder="Buscar autor… ex.: Platão" autocomplete="off" aria-label="Pesquisar no catálogo" />
+                  <kbd aria-hidden="true">/</kbd>
+                </label>
+              </div>
+              <div class="tool-row">
+                <label class="switch"><input type="checkbox" id="keep" checked /> Sempre manter a lista original</label>
+                <select id="sort" disabled aria-label="Ordenar por autor" aria-describedby="sort-hint">
+                  <option value="az">Autor A–Z</option>
+                  <option value="za">Autor Z–A</option>
+                </select>
+                <span class="hint" id="sort-hint">Desative a opção ao lado para ordenar</span>
+                <span class="spacer"></span>
+                <span class="count" id="count" aria-live="polite">{catalog.entries.length} de {catalog.entries.length}</span>
+                <button class="btn sm ghost" id="expand-all" type="button">Expandir tudo</button>
+              </div>
+            </div>
+            {periods1972.length > 0 && (
+              <nav class="periods" aria-label="Ir para o período">
+                {periods1972.map(period => (
+                  <a href={`#p-${period.id}`}>{period.label} <span>{period.first}–{period.last}</span></a>
+                ))}
+              </nav>
+            )}
+            <ol class="entries" id="entries" role="list">
+              {catalog.entries.map(entry => {
+                const period = periodStartingAt.get(entry.number);
+                return (
+                  <>
+                    {period && (
+                      <li class="period-head" id={`p-${period.id}`} data-first={period.first} data-last={period.last}>
+                        <span>{period.label}</span><span>{period.first}–{period.last}</span>
+                      </li>
+                    )}
+                    <CatalogEntry entry={entry} groupMembers={catalog.groupMembers} />
+                  </>
+                );
+              })}
+            </ol>
+            <div class="empty" id="empty" hidden>
+              <strong>Nenhuma entrada encontrada</strong>
+              Tente outro nome ou troque a busca para <em id="other-scope">Obra</em>.
+              <div><button class="btn sm" id="clear" type="button">Limpar busca</button></div>
+            </div>
+          </>
+        ) : (
+          <div class="card card-pad unavailable">
+            <h3>Catálogo temporariamente indisponível</h3>
+            <p>Tente novamente em alguns instantes.</p>
+            <a class="btn sm" href="/">Recarregar o catálogo</a>
+          </div>
+        )}
+      </section>
+
+      <Faq />
     </main>
+
+    <SiteFooter />
+
+    <button class="to-top" id="to-top" type="button" aria-label="Voltar ao topo">↑</button>
+
+    <script>
+      import "../scripts/catalog-page.ts";
+    </script>
   </body>
 </html>
