@@ -1,4 +1,5 @@
 {
+  "name": "adler-catalog",
   "deploy": {
     "install": "npm ci",
     "build": "npm run build",
