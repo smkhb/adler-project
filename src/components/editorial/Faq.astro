@@ -1,0 +1,33 @@
+---
+// Editorial text written for this site. It is not part of the 1972 source.
+const questions = [
+  {
+    question: "Por que a lista termina no século XX?",
+    answer: "A lista reproduz a edição de 1972 tal como foi publicada. Autores e obras posteriores não fazem parte da fonte.",
+  },
+  {
+    question: "Qual a diferença entre a lista de 1940 e a de 1972?",
+    answer: "A revisão de 1972 acrescentou autores e mudou parte da seleção. A lista de 1940 entrará como uma coleção separada (v1.1.0).",
+  },
+  {
+    question: "Preciso ler na ordem?",
+    answer: "Não. A ordem é aproximadamente cronológica, não um currículo. Muitos leitores começam pelos autores que já conhecem.",
+  },
+  {
+    question: "Onde encontro esses livros?",
+    answer: "Muitas obras estão em domínio público. Em versões futuras, cada obra poderá indicar traduções e formas legais de acesso.",
+  },
+];
+---
+<section id="faq">
+  <p class="section-label">Perguntas</p>
+  <h2>Perguntas frequentes</h2>
+  <div class="card faq">
+    {questions.map(({ question, answer }) => (
+      <details>
+        <summary>{question}<span class="chev" aria-hidden="true"></span></summary>
+        <p>{answer}</p>
+      </details>
+    ))}
+  </div>
+</section>

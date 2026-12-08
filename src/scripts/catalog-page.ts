@@ -1,10 +1,20 @@
 import { matches, orderEntries, type ListEntry, type SearchScope, type SortDirection } from "./catalog-list.js";
 
-// Top bar border once the page scrolls.
+// Top bar border and back-to-top button, both driven by the scroll position.
 const topbar = document.getElementById("topbar");
-const onScroll = () => topbar?.classList.toggle("scrolled", scrollY > 8);
+const toTop = document.getElementById("to-top");
+const onScroll = () => {
+  topbar?.classList.toggle("scrolled", scrollY > 8);
+  toTop?.classList.toggle("show", scrollY > 900);
+};
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
+
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+toTop?.addEventListener("click", () => {
+  scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  document.querySelector<HTMLElement>(".brand")?.focus();
+});
 
 // Search and ordering run on the server-rendered list. Without JavaScript the toolbar stays
 // hidden and the list keeps working with native <details>.
@@ -14,6 +24,12 @@ if (toolbar && list) setUpCatalogList(toolbar, list);
 
 interface DomEntry extends ListEntry {
   readonly node: HTMLLIElement;
+}
+
+interface PeriodHead {
+  readonly node: HTMLLIElement;
+  readonly first: number;
+  readonly last: number;
 }
 
 const placeholders: Record<SearchScope, string> = {
@@ -39,7 +55,34 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
     works: node.dataset.works ?? "",
     sortKey: node.dataset.sortKey ?? "",
   }));
+  const heads: PeriodHead[] = [...list.querySelectorAll<HTMLLIElement>(":scope > .period-head")].map(node => ({
+    node,
+    first: Number(node.dataset.first),
+    last: Number(node.dataset.last),
+  }));
   let scope: SearchScope = "author";
+
+  /** Period headings only make sense in the original order, above the entries they cover. */
+  function withPeriodHeads(ordered: readonly DomEntry[], keepOriginal: boolean): HTMLLIElement[] {
+    const nodes: HTMLLIElement[] = [];
+    const placed = new Set<PeriodHead>();
+    for (const entry of ordered) {
+      const head = keepOriginal ? heads.find(item => item.first <= entry.number && entry.number <= item.last) : undefined;
+      if (head && !placed.has(head)) {
+        placed.add(head);
+        head.node.hidden = !ordered.some(item => !item.node.hidden && head.first <= item.number && item.number <= head.last);
+        nodes.push(head.node);
+      }
+      nodes.push(entry.node);
+    }
+    for (const head of heads) {
+      if (!placed.has(head)) {
+        head.node.hidden = true;
+        nodes.push(head.node);
+      }
+    }
+    return nodes;
+  }
 
   function render() {
     let visible = 0;
@@ -49,7 +92,8 @@ function setUpCatalogList(toolbar: HTMLElement, list: HTMLElement) {
       if (found) visible++;
     }
     // Moving nodes never touches their content: each entry keeps its historical number.
-    list.append(...orderEntries(entries, keep.checked, sort.value as SortDirection).map(entry => entry.node));
+    const ordered = orderEntries(entries, keep.checked, sort.value as SortDirection);
+    list.append(...withPeriodHeads(ordered, keep.checked));
 
     count.textContent = query.value.trim()
       ? `${visible} ${visible === 1 ? "encontrada" : "encontradas"}`
