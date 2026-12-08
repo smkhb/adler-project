@@ -50,14 +50,13 @@ Abra [localhost:4321](http://localhost:4321). Para conferir o pacote SSR do Ampl
 
 ## Importing the 1972 collection
 
-Set `DATABASE_URL` to the PostgreSQL database that should receive the 1972 collection. From the repository root run:
+Use [`.env.example`](.env.example) as a template for `.env` and set `DATABASE_URL` to the PostgreSQL database that should receive the 1972 collection. From the repository root run:
 
 ```sh
-npx drizzle-kit migrate
-npm run import:1972
+npm run db:setup
 ```
 
-The command reads [`docs/fontes/fonte.md`](docs/fontes/fonte.md) and prints a JSON report. `collectionId` identifies the collection, `inserted` counts new entries, and `conflicts` lists differences between stored and incoming transcriptions or notes. Expect 137 inserts on a fresh database and zero inserts on an unchanged rerun.
+The setup applies the committed migrations, then imports [`docs/fontes/fonte.md`](docs/fontes/fonte.md) and prints a JSON report. To run the import by itself, set `DATABASE_URL` in the shell and run `npm run import:1972`. `collectionId` identifies the collection, `inserted` counts new entries, and `conflicts` lists differences between stored and incoming transcriptions or notes. Expect 137 inserts on a fresh database and zero inserts on an unchanged rerun.
 
 A conflict report includes the entry number and both versions. The command exits with status `1` and leaves the collection entries as they were. Changes to structured data such as authorship, groups, and markers are handled through editorial review.
 

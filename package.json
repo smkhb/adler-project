@@ -6,6 +6,7 @@
     "test": "vitest run --exclude \"tests/integration/**\"",
     "typecheck": "tsc --noEmit && astro check",
     "test:integration": "vitest run tests/integration",
+    "db:setup": "node --env-file-if-exists=.env src/import-1972/cli.ts --migrate",
     "import:1972": "node src/import-1972/cli.ts",
     "dev": "astro dev",
     "build": "astro build"
