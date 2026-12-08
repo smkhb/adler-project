@@ -12,7 +12,16 @@ export interface CatalogPeriod {
   readonly last: number;
 }
 
-// TODO: the period ranges are an editorial decision still to be made. The ranges in the v3 mockup
-// are illustrative only and must not be copied. While this list is empty, the page shows no period
-// shortcuts and no period headings.
-export const periods1972: readonly CatalogPeriod[] = [];
+// Editorial draft: each entry goes to the period in which the author's main work was written.
+// The list is already chronological, so each period is a contiguous range (validated by RF-038).
+// Borderline entries: 32 Augustine (late antiquity, placed at the start of the Middle Ages),
+// 87 Fourier (born 1768, works from the 19th century), 119 Poincaré (works around 1900).
+export const periods1972: readonly CatalogPeriod[] = [
+  { id: "antiguidade", label: "Antiguidade", first: 1, last: 31 },
+  { id: "idade-media", label: "Idade Média", first: 32, last: 38 },
+  { id: "renascimento", label: "Renascimento e Reforma", first: 39, last: 55 },
+  { id: "seculo-xvii", label: "Século XVII", first: 56, last: 69 },
+  { id: "iluminismo", label: "Iluminismo", first: 70, last: 86 },
+  { id: "seculo-xix", label: "Século XIX", first: 87, last: 118 },
+  { id: "seculo-xx", label: "Século XX", first: 119, last: 137 },
+];
