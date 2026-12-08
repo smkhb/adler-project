@@ -468,17 +468,13 @@ h2 {
 }
 
 .toolbar {
-  position: sticky;
-  top: 3.5rem;
-  z-index: 10;
   display: grid;
   gap: .6rem;
   margin: 0 0 .75rem;
   padding: .75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #121214f2;
-  backdrop-filter: blur(10px);
+  background: var(--surface);
 }
 
 .search-row {
@@ -635,10 +631,6 @@ select:disabled {
 }
 
 @media (max-width: 640px) {
-  .toolbar {
-    position: static;
-  }
-
   .search-row {
     flex-direction: column;
   }
