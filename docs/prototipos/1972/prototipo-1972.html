@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo Adler — Edição de 1972</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #09090b;
+      --surface: #121214;
+      --foreground: #fafafa;
+      --muted: #a1a1aa;
+      --border: #2d2d31;
+      --highlight: #1c1c1f;
+      --focus: #a1a1aa;
+      --radius: .75rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(44rem, calc(100% - 2rem));
+      margin-inline: auto;
+      padding-block: clamp(1rem, 6vw, 3.5rem) 3rem;
+      overflow-wrap: anywhere;
+    }
+
+    .hero {
+      display: grid;
+      align-content: end;
+      min-height: clamp(13rem, 42vw, 19rem);
+      margin-block-end: 1.25rem;
+      padding: clamp(1rem, 5vw, 2rem);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(to top, #09090bf5, #09090b73 42%, transparent 75%),
+        linear-gradient(90deg, #09090b9c, #09090b21),
+        var(--surface) url("./background-demo.jpeg") 68% 42% / cover no-repeat;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #d4d4d8;
+      font-size: .875rem;
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: .2rem 0 0;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 650;
+      line-height: 1.1;
+      letter-spacing: -.045em;
+    }
+
+    .entries {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .entries > li + li {
+      border-block-start: 1px solid var(--border);
+    }
+
+    summary {
+      display: grid;
+      grid-template-columns: 3ch minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .875rem;
+      padding: 1rem clamp(.75rem, 4vw, 1.25rem);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .entries > li:first-child summary {
+      border-start-start-radius: calc(var(--radius) - 1px);
+      border-start-end-radius: calc(var(--radius) - 1px);
+    }
+
+    .entries > li:last-child details:not([open]) summary {
+      border-end-start-radius: calc(var(--radius) - 1px);
+      border-end-end-radius: calc(var(--radius) - 1px);
+    }
+
+    summary:hover,
+    details[open] > summary {
+      background: var(--highlight);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    summary:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .number {
+      color: var(--muted);
+      font-size: .8125rem;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+
+    .entry-name {
+      font-size: 1rem;
+      font-weight: 550;
+      line-height: 1.4;
+    }
+
+    .toggle {
+      display: grid;
+      width: 1rem;
+      height: 1rem;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .toggle::before {
+      content: "";
+      width: .4rem;
+      height: .4rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-1px) rotate(45deg);
+    }
+
+    details[open] .toggle::before {
+      transform: translateY(1px) rotate(225deg);
+    }
+
+    .entry-content {
+      padding: 0 clamp(.875rem, 5vw, 3.25rem) 1.5rem;
+      font-size: .9375rem;
+    }
+
+    h2 {
+      margin: 1.25rem 0 .35rem;
+      font-size: .875rem;
+      font-weight: 650;
+    }
+
+    .entry-content p,
+    .entry-content ul {
+      margin-block: 0;
+    }
+
+    .entry-content ul {
+      padding-inline-start: 1.25em;
+    }
+
+    .entry-content li + li {
+      margin-block-start: .2em;
+    }
+
+    .entry-content li ul {
+      margin-block-start: .2em;
+    }
+
+    .qualifier,
+    .legend {
+      color: var(--muted);
+    }
+
+    .marker {
+      font-weight: bold;
+    }
+
+    blockquote {
+      margin: 0;
+      padding: .75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: var(--highlight);
+    }
+
+    a {
+      color: var(--foreground);
+      text-underline-offset: .15em;
+    }
+
+    .legend {
+      margin: 1.25rem 0 0;
+      font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p>Edição de 1972</p>
+      <h1>Catálogo Adler</h1>
+    </header>
+
+    <ol class="entries" role="list">
+      <li value="1">
+        <details>
+          <summary>
+            <span class="number">1</span>
+            <span class="entry-name">Homero</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="entry-content">
+            <h2>Autor</h2>
+            <p>Homero (século IX a.C.?)</p>
+            <h2>Recomendações</h2>
+            <ul>
+              <li><span class="marker">*</span><cite>Ilíada</cite></li>
+              <li><span class="marker">*</span><cite>Odisseia</cite></li>
+            </ul>
+            <h2>Transcrição</h2>
+            <blockquote>
+              <p>1. <strong>Homero</strong> (século IX a.C.?)</p>
+              <ul>
+                <li>*Ilíada</li>
+                <li>*Odisseia</li>
+              </ul>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+
+      <li value="2">
+        <details>
+          <summary>
+            <span class="number">2</span>
+            <span class="entry-name">Velho Testamento</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="entry-content">
+            <h2>Autor</h2>
+            <p>Sem autoria indicada.</p>
+            <h2>Recomendação</h2>
+            <ul>
+              <li><cite>Velho Testamento</cite></li>
+            </ul>
+            <h2>Transcrição</h2>
+            <blockquote>
+              <p>2. <strong>Velho Testamento</strong></p>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+
+      <li value="84">
+        <details>
+          <summary>
+            <span class="number">84</span>
+            <span class="entry-name">O Federalista</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="entry-content">
+            <h2>Autores</h2>
+            <ul>
+              <li>John Jay (1745-1829)</li>
+              <li>James Madison (1751-1836)</li>
+              <li>Alexander Hamilton (1757-1804)</li>
+            </ul>
+            <h2>Recomendações</h2>
+            <ul>
+              <li><cite>O Federalista</cite></li>
+              <li><span class="qualifier">Também</span> <span class="marker">*</span><cite>Artigos da Confederação</cite></li>
+              <li><span class="qualifier">Também</span> <span class="marker">*</span><cite>Constituição dos Estados Unidos</cite></li>
+              <li><span class="qualifier">Também</span> <span class="marker">*</span><cite>Declaração de Independência</cite></li>
+            </ul>
+            <h2>Transcrição</h2>
+            <blockquote>
+              <p>84. <strong>John Jay</strong> (1745-1829), <strong>James Madison</strong> (1751-1836) e <strong>Alexander Hamilton</strong> (1757-1804)</p>
+              <ul>
+                <li>O Federalista (também *Artigos da Confederação, *Constituição dos Estados Unidos e *Declaração de Independência)</li>
+              </ul>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+
+      <li value="113">
+        <details>
+          <summary>
+            <span class="number">113</span>
+            <span class="entry-name">Henrik Ibsen</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="entry-content">
+            <h2>Autor</h2>
+            <p>Henrik Ibsen (1828-1906)</p>
+            <h2>Recomendações</h2>
+            <ul>
+              <li>Peças <span class="qualifier">(especialmente)</span>
+                <ul>
+                  <li><cite>Hedda Gabler</cite></li>
+                  <li><cite>Casa de Boneca</cite></li>
+                  <li><cite>O Pato Selvagem</cite></li>
+                </ul>
+              </li>
+            </ul>
+            <h2>Transcrição</h2>
+            <blockquote>
+              <p>113. <strong>Henrik Ibsen</strong> (1828-1906)</p>
+              <ul>
+                <li>Peças (especialmente Hedda Gabler, Casa de Boneca e O Pato Selvagem)</li>
+              </ul>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+
+      <li value="114">
+        <details>
+          <summary>
+            <span class="number">114</span>
+            <span class="entry-name">Leon Tolstói</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="entry-content">
+            <h2>Autor</h2>
+            <p>Leon Tolstói (1828-1910)</p>
+            <h2>Recomendações</h2>
+            <ul>
+              <li><span class="marker">*</span><cite>Guerra e Paz</cite></li>
+              <li><cite>Anna Karenina</cite></li>
+              <li><cite>O Que é Arte?</cite></li>
+              <li>Contos<a href="#nota-114" aria-label="Nota 1 sobre Contos">¹</a></li>
+            </ul>
+            <h2>Transcrição</h2>
+            <blockquote>
+              <p>114. <strong>Leon Tolstói</strong> (1828-1910)</p>
+              <ul>
+                <li>*Guerra e Paz</li>
+                <li>Anna Karenina</li>
+                <li>O Que é Arte?</li>
+                <li>Contos¹</li>
+              </ul>
+            </blockquote>
+            <h2 id="nota-114">Nota da fonte</h2>
+            <p>¹ <em>A referência original (Twenty-Three Tales) é a uma antologia publicada em 1907.</em></p>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <p class="legend"><span class="marker">*</span> Obra incluída em <cite lang="en">Great Books of the Western World</cite>.</p>
+  </main>
+</body>
+</html>

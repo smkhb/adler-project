@@ -28,7 +28,7 @@ npx drizzle-kit migrate
 npm run import:1972
 ```
 
-The command reads `fonte.md` and prints a JSON report. `collectionId` identifies the collection, `inserted` counts new entries, and `conflicts` lists differences between stored and incoming transcriptions or notes. Expect 137 inserts on a fresh database and zero inserts on an unchanged rerun.
+The command reads [`docs/fontes/fonte.md`](docs/fontes/fonte.md) and prints a JSON report. `collectionId` identifies the collection, `inserted` counts new entries, and `conflicts` lists differences between stored and incoming transcriptions or notes. Expect 137 inserts on a fresh database and zero inserts on an unchanged rerun.
 
 A conflict report includes the entry number and both versions. The command exits with status `1` and leaves the collection entries as they were. Changes to structured data such as authorship, groups, and markers are handled through editorial review.
 

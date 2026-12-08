@@ -23,7 +23,7 @@ let source: string;
 let created = false;
 
 beforeAll(async () => {
-  source = await readFile(new URL("../../fonte.md", import.meta.url), "utf8");
+  source = await readFile(new URL("../../docs/fontes/fonte.md", import.meta.url), "utf8");
   await admin.query(`CREATE DATABASE "${database}" TEMPLATE template0`);
   created = true;
   await migrate(db, { migrationsFolder: "./drizzle" });
