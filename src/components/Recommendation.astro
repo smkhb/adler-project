@@ -9,7 +9,12 @@ interface Props {
 
 const { item, qualifier, noteId }: Props = Astro.props;
 ---
-{item.isMarked && <span class="marker">*</span>}
-{item.target.kind === "work" ? <cite>{item.displayName}</cite> : item.displayName}
-{noteId && <a href={`#${noteId}`} aria-label={`Nota da fonte sobre ${item.displayName}`}>¹</a>}
-{qualifier && <span class="qualifier"> ({qualifier})</span>}
+{item.target.kind === "work"
+  ? <cite class="work-title">{item.displayName}</cite>
+  : <span class="work-title">{item.displayName}</span>}
+{noteId && <a class="note-ref" href={`#${noteId}`} aria-label={`Nota da fonte sobre ${item.displayName}`}>¹</a>}
+{qualifier && <span class="q">{qualifier}</span>}
+<span class="spacer"></span>
+{item.isMarked && (
+  <span class="badge gb" title="Obra incluída em Great Books of the Western World (marcador * da fonte)">* Great Books</span>
+)}
