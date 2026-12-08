@@ -127,9 +127,11 @@ main {
   padding-block: 2rem 4rem;
 }
 
+/* Chips sit at the top of the hero; title, text and buttons stay at the bottom. */
 .hero {
-  display: grid;
-  align-content: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   min-height: clamp(16rem, 44vw, 22rem);
   padding: clamp(1.25rem, 5vw, 2.25rem);
   border: 1px solid var(--border);
@@ -144,7 +146,8 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
-  margin: 0 0 .6rem;
+  margin: 0 0 auto;
+  padding-bottom: 1.5rem;
 }
 
 .chip {
@@ -170,7 +173,7 @@ h1 {
 
 .lede {
   max-width: 34rem;
-  margin: .75rem 0 1.25rem;
+  margin: 1rem 0 1.75rem;
   color: var(--soft);
   font-size: clamp(.95rem, 2.4vw, 1.05rem);
 }
