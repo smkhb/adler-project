@@ -2,8 +2,8 @@
 
 A public bibliographic catalog for exploring the reading lists recommended in ***How to Read a Book*** by Mortimer J. Adler (1940 and 1972 editions), built to let readers discover, search and relate authors, works and recommendations while staying faithful to the historical sources.
 
-> **Status: v0.1.0 domain core complete, v0.2.0 PostgreSQL reads in progress.**
-> The first Drizzle adapter reads historical entry details. See [progress.md](progress.md) for scope and verification.
+> **Status: v0.2.0 PostgreSQL reads and 1972 import.**
+> See [progress.md](progress.md) for scope and verification.
 
 ## Running the core locally
 
@@ -18,6 +18,19 @@ npm run typecheck
 The unit tests run in memory. To run the integration suite, set `TEST_DATABASE_URL` to a PostgreSQL connection URL for a role with `CREATEDB` permission, then run `npm run test:integration`. The suite creates a uniquely named database, applies the committed migration and drops the test database after the run.
 
 The Drizzle schema is in `src/infrastructure/postgres/schema.ts`. Use `npx drizzle-kit generate` after a schema change and review the generated SQL. To apply committed migrations to a development database, set `DATABASE_URL` and run `npx drizzle-kit migrate`.
+
+## Importing the 1972 collection
+
+Set `DATABASE_URL` to the PostgreSQL database that should receive the 1972 collection. From the repository root run:
+
+```sh
+npx drizzle-kit migrate
+npm run import:1972
+```
+
+The command reads `fonte.md` and prints a JSON report. `collectionId` identifies the collection, `inserted` counts new entries, and `conflicts` lists differences between stored and incoming transcriptions or notes. Expect 137 inserts on a fresh database and zero inserts on an unchanged rerun.
+
+A conflict report includes the entry number and both versions. The command exits with status `1` and leaves the collection entries as they were. Changes to structured data such as authorship, groups, and markers are handled through editorial review.
 
 <img width="1213" height="1104" alt="Adler Catalog data model: collections, entries, authors, works, work groups and recommendations" src="https://github.com/user-attachments/assets/b0ed2574-2295-4d69-b81f-d76e81cfef19" />
 

@@ -5,7 +5,8 @@
   "scripts": {
     "test": "vitest run --exclude \"tests/integration/**\"",
     "typecheck": "tsc --noEmit",
-    "test:integration": "vitest run tests/integration"
+    "test:integration": "vitest run tests/integration",
+    "import:1972": "node src/import-1972/cli.ts"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",

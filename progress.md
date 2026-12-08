@@ -86,6 +86,10 @@ A migration inicial cria nove tabelas e garante as chaves históricas, as associ
 
 A suíte aplicou a migration a um banco PostgreSQL vazio e consultou a entrada #10 em duas coleções. A comparação integral verificou espaços, tabulação, quebras de linha, ordem dos dois coautores e das duas recomendações, marcadores, qualificadores e precisão dos anos. Também passaram os casos de listas vazias, chave inexistente e rejeição de dados inválidos. Passaram os 13 testes de integração, os 40 testes unitários e a checagem de tipos.
 
-### Política de reimportação de 1972 proposta para aprovação editorial (RN-030)
+## 2026-12-08 · Importação da coleção de 1972
 
-Uma nova execução com dados idênticos deve resultar em zero alterações. Se a transcrição da fonte divergir de uma transcrição revisada, o importador deve preservar o texto revisado e reportar a coleção, o número da entrada e as duas versões para decisão editorial. A aprovação dessa política precede a implementação do importador.
+O comando `npm run import:1972` carrega as 137 entradas do Apêndice A de *Como Ler Livros* (1972) em uma transação, com transcrição, autores, obras, grupos, recomendações e a nota da entrada 114.
+
+A política editorial aprovada para RN-029 e RN-030 preserva entradas existentes. A reexecução sem divergência de transcrição ou nota pode preencher entradas faltantes. Se houver conflito, o comando mantém a coleção intacta e relata a entrada e as duas versões. Correções de autoria, grupos e marcadores passam por revisão editorial explícita.
+
+Em PostgreSQL 17 descartável, a migração aplicou com sucesso, a primeira execução inseriu 137 entradas e a segunda inseriu zero. Um conflito simulado na entrada 114 retornou as duas versões em JSON, preservou a revisão e encerrou com código `1`. Também passaram os 15 testes de integração, os 40 testes unitários e a checagem de tipos.
