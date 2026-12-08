@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
+import { postgresPoolConfig } from "../infrastructure/postgres/connection-options.ts";
 import { import1972 } from "./import.ts";
 
 if (!process.env.DATABASE_URL) {
@@ -10,7 +11,8 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 10_000 });
+const ca = await readFile(new URL("../../certs/supabase-ca.crt", import.meta.url), "utf8");
+const pool = new Pool({ ...postgresPoolConfig(process.env.DATABASE_URL, ca), connectionTimeoutMillis: 10_000 });
 const db = drizzle(pool);
 let stage = "migration";
 try {
